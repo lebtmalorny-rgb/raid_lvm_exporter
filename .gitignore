@@ -1,0 +1,10 @@
+.venv/
+.cache/
+.superpowers/
+vendor-references/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+artifacts/
