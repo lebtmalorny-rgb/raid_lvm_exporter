@@ -1,0 +1,14 @@
+{
+  "exporter": "0.1.0",
+  "integration_branch": "stable/2025.1",
+  "upstream": {
+    "kolla": {
+      "url": "https://github.com/openstack/kolla.git",
+      "commit": "c4b53a28e878e4bedc2a3a9c05d685859a90d087"
+    },
+    "kolla-ansible": {
+      "url": "https://github.com/openstack/kolla-ansible.git",
+      "commit": "7222f0fb4b78ab668834a7d548661ea5c76bd099"
+    }
+  }
+}
