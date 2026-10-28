@@ -1,0 +1,32 @@
+FROM {{ namespace }}/{{ image_prefix }}prometheus-base:{{ tag }}
+{% block labels %}
+LABEL maintainer="{{ maintainer }}" name="{{ image_name }}" build-date="{{ build_date }}"
+{% endblock %}
+
+{% import "macros.j2" as macros with context %}
+{% block prometheus_host_exporter_header %}{% endblock %}
+
+USER root
+
+{% if base_package_type == 'rpm' %}
+    {% set prometheus_host_exporter_packages = ['python3', 'python3-pip', 'rpm'] %}
+{% else %}
+    {% set prometheus_host_exporter_packages = ['python3', 'python3-venv'] %}
+{% endif %}
+{{ macros.install_packages(prometheus_host_exporter_packages | customizable("packages")) }}
+
+{% block prometheus_host_exporter_install %}
+ADD prometheus-host-exporter-archive /prometheus-host-exporter-source
+RUN python3 -m venv /opt/host-exporter \
+    && /opt/host-exporter/bin/python -m pip --no-cache-dir install 'setuptools==75.8.2' 'wheel==0.45.1' \
+    && /opt/host-exporter/bin/python -m pip --no-cache-dir install --no-build-isolation /prometheus-host-exporter-source/* \
+    && mkdir -p /etc/host-exporter \
+    && chown prometheus: /etc/host-exporter
+{% endblock %}
+
+{{ macros.kolla_patch_sources() }}
+
+{% block prometheus_host_exporter_footer %}{% endblock %}
+{% block footer %}{% endblock %}
+
+USER prometheus

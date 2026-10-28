@@ -1,0 +1,18 @@
+[DEFAULT]
+base = ubuntu
+base_tag = 24.04
+namespace = kolla
+tag = 2025.1-host-exporter-0.1.0
+push = false
+
+[prometheus-host-exporter]
+type = local
+location = /absolute/path/to/kolla_host_exporter-0.1.0.tar.gz
+
+# For a released archive, replace the section above with:
+# type = url
+# location = https://your-registry.example/sources/kolla_host_exporter-0.1.0.tar.gz
+# sha256 = <verified SHA256 of that exact archive>
+
+[profiles]
+host-monitoring = prometheus-host-exporter,prometheus-node-exporter,prometheus-openstack-exporter,prometheus-libvirt-exporter,prometheus-cadvisor
