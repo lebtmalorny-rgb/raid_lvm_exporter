@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kolla host exporter inventory v1",
+  "type": "object",
+  "required": ["schema_version", "snapshot_id", "generated_at", "collectors"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "snapshot_id": {"type": "string"},
+    "generated_at": {"type": "number"},
+    "collectors": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["enabled", "required", "supported", "status", "last_success", "stale", "data"],
+        "properties": {
+          "enabled": {"type": "boolean"},
+          "required": {"type": "boolean"},
+          "supported": {"type": "boolean"},
+          "status": {"enum": ["pending", "disabled", "success", "partial", "error"]},
+          "last_success": {"type": "number", "minimum": 0},
+          "stale": {"type": "boolean"},
+          "age_seconds": {"type": ["number", "null"]},
+          "error": {"type": ["string", "null"]},
+          "data": {"type": "object"}
+        }
+      }
+    }
+  }
+}
