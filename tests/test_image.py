@@ -17,6 +17,18 @@ def test_kolla_discovers_custom_image_and_parents():
     assert "prometheus-host-exporter" in proc.stdout + proc.stderr
 
 
+def test_reader_is_native_kolla_child_with_root_uid(tmp_path):
+    p = subprocess.run([str(KOLLA), '--docker-dir', str(ROOT / 'kolla/docker'), '--template-only',
+                        '--base', 'ubuntu', '--work-dir', str(tmp_path), '--tag', 'network-test',
+                        '^prometheus-host-network-reader$'], capture_output=True, text=True)
+    assert p.returncode == 0, p.stdout + p.stderr
+    files = list(tmp_path.rglob('prometheus-host-network-reader/Dockerfile'))
+    assert len(files) == 1
+    rendered = files[0].read_text()
+    assert 'FROM kolla/prometheus-host-exporter:network-test' in rendered
+    assert 'USER root' in rendered
+
+
 @pytest.mark.parametrize("distro", ["ubuntu", "debian", "rocky"])
 @pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
 def test_native_kolla_renders_build_context(tmp_path, distro, arch):

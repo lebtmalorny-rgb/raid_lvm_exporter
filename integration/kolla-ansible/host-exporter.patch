@@ -33,12 +33,20 @@ index ee5602a..7e3f67a 100644
 +[prometheus-host-exporter:children]
 +compute
 diff --git a/ansible/roles/prometheus/defaults/main.yml b/ansible/roles/prometheus/defaults/main.yml
-index cbb7d05..92ae54b 100644
+index cbb7d05..16fb336 100644
 --- a/ansible/roles/prometheus/defaults/main.yml
 +++ b/ansible/roles/prometheus/defaults/main.yml
-@@ -1,5 +1,21 @@
+@@ -1,5 +1,29 @@
  ---
  prometheus_services:
++  prometheus-host-network-reader:
++    container_name: prometheus_host_network_reader
++    group: prometheus-host-exporter
++    enabled: "{{ prometheus_host_network_reader_enabled | bool }}"
++    image: "{{ prometheus_host_network_reader_image_full }}"
++    volumes: "{{ prometheus_host_network_reader_default_volumes }}"
++    dimensions: "{{ default_container_dimensions }}"
++    healthcheck: "{{ prometheus_host_network_reader_healthcheck }}"
 +  prometheus-host-exporter:
 +    container_name: prometheus_host_exporter
 +    group: prometheus-host-exporter
@@ -58,7 +66,7 @@ index cbb7d05..92ae54b 100644
    prometheus-server:
      container_name: prometheus_server
      group: prometheus
-@@ -497,3 +513,54 @@ prometheus_node_exporter_cmdline_extras: ""
+@@ -497,3 +521,71 @@ prometheus_node_exporter_cmdline_extras: ""
  prometheus_openstack_exporter_cmdline_extras: ""
  
  prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_alertmanager_port }}"
@@ -106,18 +114,53 @@ index cbb7d05..92ae54b 100644
 +     + (['/etc/hostname:/host/etc/hostname:ro', '/etc/os-release:/host/etc/os-release:ro', '/etc/machine-id:/host/etc/machine-id:ro'] if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('system', {}).get('enabled', true) else [])
 +     + (['/sys:/host/sys:ro'] if
-+        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('hardware', {}).get('enabled', true) else [])
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('hardware', {}).get('enabled', true) or
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('network', {}).get('enabled', false) else [])
 +     + ((['/var/lib/dpkg:/host/var/lib/dpkg:ro'] if ansible_facts.os_family == 'Debian' else
 +         [prometheus_host_exporter_rpm_database ~ ':/host/var/lib/rpm:ro']) if
-+        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('packages', {}).get('enabled', true) else []) }}
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('packages', {}).get('enabled', true) else [])
++     + (['prometheus_host_network_reader:/run/host-network-reader:ro'] if prometheus_host_network_reader_enabled | bool else []) }}
 +prometheus_runtime_proxy_default_volumes:
 +  - "{{ node_config_directory }}/prometheus-runtime-proxy/:{{ container_config_directory }}/:ro"
 +  - "{{ prometheus_host_exporter_runtime_socket }}:/run/host-runtime.sock:ro"
++
++# Root reader is a minimal child image because this pinned kolla_container has no user option.
++prometheus_host_network_reader_enabled: >-
++  {{ enable_prometheus_host_exporter | bool and
++     (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('ovs', {}).get('enabled', false) | bool }}
++prometheus_host_network_reader_image_full: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ docker_image_name_prefix }}prometheus-host-network-reader:{{ prometheus_host_exporter_tag }}"
++prometheus_host_network_reader_default_volumes:
++  - "{{ node_config_directory }}/prometheus-host-network-reader/:{{ container_config_directory }}/:ro"
++  - /run/openvswitch:/run/openvswitch:ro
++  - prometheus_host_network_reader:/run/host-network-reader
++prometheus_host_network_reader_healthcheck:
++  test: [CMD, /opt/host-exporter/bin/kolla-host-network-reader, --healthcheck]
++  interval: "{{ default_container_healthcheck_interval }}"
++  timeout: 10
++  retries: "{{ default_container_healthcheck_retries }}"
 diff --git a/ansible/roles/prometheus/handlers/main.yml b/ansible/roles/prometheus/handlers/main.yml
-index 9b58a23..19ac078 100644
+index 9b58a23..0b352f3 100644
 --- a/ansible/roles/prometheus/handlers/main.yml
 +++ b/ansible/roles/prometheus/handlers/main.yml
-@@ -131,3 +131,29 @@
+@@ -1,4 +1,17 @@
+ ---
++- name: Restart prometheus-host-network-reader container
++  vars:
++    service: "{{ prometheus_services['prometheus-host-network-reader'] }}"
++  become: true
++  kolla_container:
++    action: recreate_or_restart_container
++    common_options: "{{ docker_common_options }}"
++    name: "{{ service.container_name }}"
++    image: "{{ service.image }}"
++    volumes: "{{ service.volumes }}"
++    dimensions: "{{ service.dimensions }}"
++    healthcheck: "{{ service.healthcheck }}"
++
+ - name: Restart prometheus-server container
+   vars:
+     service_name: "prometheus-server"
+@@ -131,3 +144,29 @@
      image: "{{ service.image }}"
      volumes: "{{ service.volumes }}"
      dimensions: "{{ service.dimensions }}"
@@ -205,10 +248,10 @@ index 0000000..9031551
 +    - prometheus_host_exporter_runtime_proxy_enabled | bool
 diff --git a/ansible/roles/prometheus/tasks/host-exporter-load.yml b/ansible/roles/prometheus/tasks/host-exporter-load.yml
 new file mode 100644
-index 0000000..929de6f
+index 0000000..5886f45
 --- /dev/null
 +++ b/ansible/roles/prometheus/tasks/host-exporter-load.yml
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,38 @@
 +---
 +- name: Initialise host exporter service configuration
 +  set_fact:
@@ -240,14 +283,40 @@ index 0000000..929de6f
 +      - http.get('inventory_token_file', '') in ['', '/etc/host-exporter/inventory.token']
 +      - http.get('metrics_token_file', '') in ['', '/etc/host-exporter/metrics.token']
 +    fail_msg: 'Host exporter network inventory requires TLS/token and standard secret destinations; port must match scrape target.'
++
++- name: Validate managed OVS reader destination
++  assert:
++    that:
++      - prometheus_host_exporter_effective_config.get('collectors', {}).get('ovs', {}).get('socket', '/run/host-network-reader/api.sock') == '/run/host-network-reader/api.sock'
++    fail_msg: 'Managed OVS collector must use the private reader socket.'
++  when: prometheus_host_network_reader_enabled | bool
+diff --git a/ansible/roles/prometheus/tasks/host-network-reader-cleanup.yml b/ansible/roles/prometheus/tasks/host-network-reader-cleanup.yml
+new file mode 100644
+index 0000000..1baf4a6
+--- /dev/null
++++ b/ansible/roles/prometheus/tasks/host-network-reader-cleanup.yml
+@@ -0,0 +1,10 @@
++---
++- name: Remove disabled host network reader
++  become: true
++  kolla_container:
++    action: stop_and_remove_container
++    common_options: "{{ docker_common_options }}"
++    name: prometheus_host_network_reader
++  when:
++    - inventory_hostname in groups.get('prometheus-host-exporter', [])
++    - not prometheus_host_network_reader_enabled | bool
 diff --git a/ansible/roles/prometheus/tasks/main.yml b/ansible/roles/prometheus/tasks/main.yml
-index bc5d1e6..29d60cf 100644
+index bc5d1e6..c106056 100644
 --- a/ansible/roles/prometheus/tasks/main.yml
 +++ b/ansible/roles/prometheus/tasks/main.yml
-@@ -1,2 +1,5 @@
+@@ -1,2 +1,8 @@
  ---
 +- import_tasks: host-exporter-load.yml
 +  when: enable_prometheus_host_exporter | bool
++
++- import_tasks: host-network-reader-cleanup.yml
++  when: kolla_action in ['deploy', 'reconfigure']
 +
  - include_tasks: "{{ kolla_action }}.yml"
 diff --git a/ansible/roles/prometheus/tasks/precheck.yml b/ansible/roles/prometheus/tasks/precheck.yml
@@ -317,6 +386,16 @@ index 0000000..a2e833c
 +++ b/ansible/roles/prometheus/templates/prometheus-host-exporter.yml.j2
 @@ -0,0 +1 @@
 +{{ prometheus_host_exporter_effective_config | to_nice_yaml }}
+diff --git a/ansible/roles/prometheus/templates/prometheus-host-network-reader.json.j2 b/ansible/roles/prometheus/templates/prometheus-host-network-reader.json.j2
+new file mode 100644
+index 0000000..0f23d61
+--- /dev/null
++++ b/ansible/roles/prometheus/templates/prometheus-host-network-reader.json.j2
+@@ -0,0 +1,4 @@
++{
++  "command": "/opt/host-exporter/bin/kolla-host-network-reader --socket /run/host-network-reader/api.sock --ovs-dir /run/openvswitch --socket-group prometheus",
++  "config_files": []
++}
 diff --git a/ansible/roles/prometheus/templates/prometheus-runtime-proxy.cfg.j2 b/ansible/roles/prometheus/templates/prometheus-runtime-proxy.cfg.j2
 new file mode 100644
 index 0000000..ec9ec2e
@@ -356,17 +435,32 @@ index 0000000..7f0c56c
 +  "config_files": [{"source": "{{ container_config_directory }}/host-runtime.cfg", "dest": "/etc/haproxy/host-runtime.cfg", "owner": "root", "perm": "0600"}]
 +}
 diff --git a/ansible/roles/prometheus/templates/prometheus.yml.j2 b/ansible/roles/prometheus/templates/prometheus.yml.j2
-index 6176a4b..0e6ea94 100644
+index 6176a4b..e3d18ee 100644
 --- a/ansible/roles/prometheus/templates/prometheus.yml.j2
 +++ b/ansible/roles/prometheus/templates/prometheus.yml.j2
-@@ -241,6 +241,22 @@ scrape_configs:
+@@ -1,5 +1,6 @@
+ global:
+   scrape_interval: {{ prometheus_scrape_interval }}
++  evaluation_interval: {{ prometheus_evaluation_interval | default("1m") }}
+   scrape_timeout: 10s
+   evaluation_interval: 15s
+ {% if prometheus_external_labels %}
+@@ -33,6 +34,7 @@ scrape_configs:
+ 
+ {% if enable_prometheus_node_exporter | bool %}
+   - job_name: node
++    scrape_interval: {{ prometheus_node_exporter_scrape_interval | default(prometheus_scrape_interval) }}
+     static_configs:
+ {% for host in groups['prometheus-node-exporter'] %}
+       - targets:
+@@ -241,6 +243,22 @@ scrape_configs:
  {% endfor %}
  {% endif %}
  
 +{% if enable_prometheus_host_exporter | bool %}
 +{% for host in groups.get('prometheus-host-exporter', []) %}
 +  - job_name: {{ ('host-exporter-' ~ host) | to_json }}
-+    scrape_interval: 30s
++    scrape_interval: {{ prometheus_host_exporter_scrape_interval | default("30s") }}
 +    scrape_timeout: 10s
 +    static_configs:
 +      - targets:
@@ -382,7 +476,7 @@ index 6176a4b..0e6ea94 100644
  {% if enable_prometheus_alertmanager | bool %}
    - job_name: alertmanager
      static_configs:
-@@ -278,3 +294,4 @@ alerting:
+@@ -278,3 +296,4 @@ alerting:
  {% endif %}
  {% endfor %}
  {% endif %}

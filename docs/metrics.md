@@ -96,3 +96,12 @@ Fixtures синтетические, не выгрузка с реального
 [cAdvisor](https://github.com/google/cadvisor/blob/v0.49.2/docs/storage/prometheus.md),
 [IPMI](https://github.com/prometheus-community/ipmi_exporter/blob/v1.10.1/docs/metrics.md),
 [SMART](https://github.com/prometheus-community/smartctl_exporter/blob/v0.12.0/metrics.go).
+
+## Network extension 0.2.0
+
+`kolla_host_network_*` — выбранные interfaces, intent, source quality и состояние.
+`kolla_host_bond_*` — Linux/OVS topology, members, policy, LACP и local forwarding.
+`kolla_host_ovs_*` — OVS topology, allowlisted counters и независимые source statuses.
+Общие labels host/backend предотвращают смешивание Linux и OVS сущностей.
+Recording families `kolla_host_net:*` связывают Node target с host и блокируют
+rates при неполном окне качества. Полный контракт и эксплуатация: [network](network-diagnostics.md).

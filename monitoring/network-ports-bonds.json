@@ -747,13 +747,58 @@
       ]
     },
     {
+      "id": 30,
+      "title": "Detailed RX CRC / frame / FIFO / missed errors",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 90,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "description": "Detailed netdev profile only. Zero is emitted only when the source actually exposes that counter.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:linux_rx_crc_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
+          "legendFormat": "crc_errors {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_net:linux_rx_frame_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
+          "legendFormat": "frame_errors {{device}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_net:linux_rx_fifo_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
+          "legendFormat": "fifo_errors {{device}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_net:linux_rx_missed_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
+          "legendFormat": "missed_errors {{device}}"
+        }
+      ]
+    },
+    {
       "id": 14,
       "type": "row",
       "title": "Linux bonds",
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 90,
+        "y": 98,
         "w": 24,
         "h": 1
       },
@@ -770,7 +815,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 91,
+        "y": 99,
         "w": 24,
         "h": 8
       },
@@ -818,7 +863,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 99,
+        "y": 107,
         "w": 24,
         "h": 8
       },
@@ -851,7 +896,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 107,
+        "y": 115,
         "w": 24,
         "h": 8
       },
@@ -927,7 +972,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 123,
         "w": 24,
         "h": 8
       },
@@ -971,7 +1016,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 123,
+        "y": 131,
         "w": 24,
         "h": 1
       },
@@ -988,7 +1033,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 124,
+        "y": 132,
         "w": 24,
         "h": 8
       },
@@ -1036,7 +1081,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 132,
+        "y": 140,
         "w": 24,
         "h": 8
       },
@@ -1105,7 +1150,7 @@
       "description": "LACP current alone is not forwarding readiness. Observed fallback may forward while LACP is degraded.",
       "gridPos": {
         "x": 0,
-        "y": 140,
+        "y": 148,
         "w": 24,
         "h": 8
       },
@@ -1163,7 +1208,7 @@
       "collapsed": false,
       "gridPos": {
         "x": 0,
-        "y": 148,
+        "y": 156,
         "w": 24,
         "h": 1
       },
@@ -1180,7 +1225,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 149,
+        "y": 157,
         "w": 24,
         "h": 8
       },
@@ -1253,7 +1298,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 157,
+        "y": 165,
         "w": 24,
         "h": 8
       },
@@ -1286,7 +1331,7 @@
       "description": "Polling can miss intermediate transitions. This is not a complete event log.",
       "gridPos": {
         "x": 0,
-        "y": 165,
+        "y": 173,
         "w": 24,
         "h": 8
       },
@@ -1319,7 +1364,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 173,
+        "y": 181,
         "w": 24,
         "h": 8
       },
@@ -1367,7 +1412,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 181,
+        "y": 189,
         "w": 24,
         "h": 8
       },
@@ -1405,7 +1450,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 189,
+        "y": 197,
         "w": 24,
         "h": 8
       },

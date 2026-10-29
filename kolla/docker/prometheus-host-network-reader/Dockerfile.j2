@@ -1,0 +1,10 @@
+FROM {{ namespace }}/{{ image_prefix }}prometheus-host-exporter:{{ tag }}
+{% block labels %}
+LABEL maintainer="{{ maintainer }}" name="{{ image_name }}" build-date="{{ build_date }}"
+{% endblock %}
+
+{% block prometheus_host_network_reader_header %}{% endblock %}
+# The fixed Unix-only reader shares exporter code but needs local OVS socket access.
+USER root
+{% block prometheus_host_network_reader_footer %}{% endblock %}
+{% block footer %}{% endblock %}

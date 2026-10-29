@@ -3,10 +3,10 @@ recursive-include docs *.md
 recursive-include schemas *.json
 recursive-include kolla *.j2 *.example
 recursive-include integration *.py *.json *.patch
-recursive-include monitoring *.yml *.json *.cfg *.md
+recursive-include monitoring *.yml *.json *.cfg *.md *.example
 recursive-include examples *.yml *.j2 multinode
 recursive-include tools *.sh *.py
-recursive-include tests *.py
+recursive-include tests *.py *.txt *.md
 prune vendor-references
 prune artifacts
 prune .cache

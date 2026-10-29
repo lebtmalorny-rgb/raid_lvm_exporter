@@ -74,6 +74,12 @@ extra volumes и flags при объединении. Общие `prometheus_ext
 Приёмка — `node_scrape_collector_success{collector="systemd"} == 1` и реальные
 `node_systemd_unit_state` нужных units. Без этого systemd-панель не считается принятой.
 
+## Linux и OVS bonds
+
+Сетевой профиль и второй образ reader: [network diagnostics](network-diagnostics.md).
+Он включает отдельные rules/dashboard и отключён по умолчанию. Для обновления
+уже установленного patch 0.1.0 сначала выполните reverse старым комплектом.
+
 ## TLS и защищённый inventory
 
 По умолчанию inventory выключен; metrics доступны в monitoring/API сети.

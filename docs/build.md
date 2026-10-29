@@ -19,11 +19,13 @@ Bootstrap создаёт `.venv`, скачивает точные revisions в `
 
 ```sh
 mkdir -p artifacts/build
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.1.0 --threads 1 --logs-dir artifacts/build
-docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.1.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.2.0 --threads 1 --logs-dir artifacts/build
+docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.2.0
 ```
 
-Вторую команду выполняют только после настройки своего registry. Wrapper создаёт
+Также опубликуйте `prometheus-host-network-reader` с тем же тегом. Wrapper строит
+оба образа; второй наследует первый и запускает локальный reader под root.
+Публикацию выполняют только после настройки своего registry. Wrapper создаёт
 sdist и временный source config; штатный Kolla строит родителей `base` и
 `prometheus-base`. Авторизация registry — обычными средствами Docker, секреты
 не передаются в Dockerfile. Для Docker Desktop при необходимости задайте
@@ -70,7 +72,7 @@ location = /srv/kolla-offline/additions
 ```
 
 ```sh
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.1.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.2.0
 ```
 
 Python install использует `--no-index`; Docker build всё ещё требует локальных

@@ -1,0 +1,9 @@
+# Merge flags with existing node/systemd/FC settings; choose actual NIC names.
+prometheus_host_exporter_scrape_interval: 15s
+prometheus_node_exporter_scrape_interval: 15s
+prometheus_evaluation_interval: 15s
+prometheus_node_exporter_cmdline_extras: >-
+  --collector.netdev.enable-detailed-metrics
+  --collector.ethtool
+  --collector.ethtool.device-include=^(eno1|eno2|ens3f0|ens3f1)$
+  --collector.ethtool.metrics-include=^(rx_crc_errors|rx_missed_errors|rx_errors|tx_errors)$

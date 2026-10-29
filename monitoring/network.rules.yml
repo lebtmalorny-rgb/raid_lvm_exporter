@@ -214,3 +214,32 @@ groups:
       severity: warning
     annotations:
       summary: OVS database or runtime diagnostics unavailable
+  - record: kolla_host_net:linux_rx_crc_errors_per_second
+    expr: (sum by(host,device) (rate(node_network_receive_crc_errors_total[5m]) *
+      on(instance) group_left(host) kolla_host_net:node_target) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_frame_errors_per_second
+    expr: (sum by(host,device) (rate(node_network_receive_frame_errors_total[5m])
+      * on(instance) group_left(host) kolla_host_net:node_target) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_fifo_errors_per_second
+    expr: (sum by(host,device) (rate(node_network_receive_fifo_errors_total[5m]) *
+      on(instance) group_left(host) kolla_host_net:node_target) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_missed_errors_per_second
+    expr: (sum by(host,device) (rate(node_network_receive_missed_errors_total[5m])
+      * on(instance) group_left(host) kolla_host_net:node_target) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - alert: KollaNetworkInterfaceParametersMismatch
+    expr: (kolla_host_network_interface_health_state == 1) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Observed interface speed or MTU differs from operator policy

@@ -140,13 +140,15 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
 @pytest.mark.parametrize("enabled", [True, False])
-def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled):
+@pytest.mark.parametrize("network", [True, False])
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network):
     assert install(checkout, "--apply").returncode == 0
     import getpass
     import grp
     custom = tmp_path / "overrides/prometheus-host-exporter"
     (custom / "compute-a").mkdir(parents=True)
-    (custom / "config.yml").write_text("collectors:\n  packages:\n    allowlist: [common]\n  hardware:\n    enabled: false\n")
+    (custom / "config.yml").write_text("collectors:\n  packages:\n    allowlist: [common]\n  hardware:\n    enabled: false\n" +
+        ("  network:\n    enabled: true\n  ovs:\n    enabled: true\n" if network else ""))
     (custom / "compute-a/config.yml").write_text("host:\n  nova_name: nova-different\ncollectors:\n  packages:\n    allowlist: [host-only]\n    enabled: false\n")
     disabled = ["server", "node_exporter", "mysqld_exporter", "memcached_exporter", "cadvisor",
                 "alertmanager", "openstack_exporter", "elasticsearch_exporter", "blackbox_exporter", "libvirt_exporter"]
@@ -183,7 +185,9 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     play.write_text(yaml.safe_dump([{"hosts": "all", "gather_facts": False,
         "pre_tasks": [{"set_fact": {"ansible_facts": "{{ fixture_facts }}"}}],
         "roles": ["prometheus"], "tasks": [{"copy": {"content": "{{ prometheus_host_exporter_default_volumes | to_json }}",
-                                                      "dest": str(tmp_path / "volumes.json")}}]}]))
+                                                      "dest": str(tmp_path / "volumes.json")}},
+            {"copy": {"content": "{{ prometheus_services.get('prometheus-host-network-reader', {}) | to_json }}",
+                      "dest": str(tmp_path / "reader-service.json")}}]}]))
     env = os.environ.copy()
     for variable, directory in [("ROLES_PATH", "roles"), ("LIBRARY", "library"),
                                 ("ACTION_PLUGINS", "action_plugins"), ("FILTER_PLUGINS", "filter_plugins"),
@@ -197,6 +201,7 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     assert result.returncode == 0, result.stdout[-6000:] + result.stderr[-2000:]
     if not enabled:
         assert not (tmp_path / "generated/prometheus-host-exporter").exists()
+        assert not (tmp_path / "generated/prometheus-host-network-reader").exists()
         return
     actual = yaml.safe_load((tmp_path / "generated/prometheus-host-exporter/config.yml").read_text())
     from kolla_host_exporter.config import validate
@@ -206,5 +211,47 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     assert actual["http"]["listen"] == ("2001:db8::10" if family == "ipv6" else "192.0.2.10")
     volumes = json.loads((tmp_path / "volumes.json").read_text())
     assert "/proc:/host/proc:ro" in volumes
-    assert not any("/sys:" in v or "/var/lib/dpkg:" in v for v in volumes)
+    assert any("/sys:" in v for v in volumes) == network
+    assert not any("/var/lib/dpkg:" in v for v in volumes)
     assert not any("docker.sock" in v or "podman.sock" in v for v in volumes)
+    reader = tmp_path / "generated/prometheus-host-network-reader/config.json"
+    assert reader.exists() == network
+    if network:
+        command = json.loads(reader.read_text())["command"]
+        assert command.startswith('/opt/host-exporter/bin/kolla-host-network-reader')
+        assert 'sudo' not in command
+        assert 'prometheus_host_network_reader:/run/host-network-reader:ro' in volumes
+        svc = json.loads((tmp_path / 'reader-service.json').read_text())
+        assert '/run/openvswitch:/run/openvswitch:ro' in svc['volumes']
+        assert svc['image'].endswith('prometheus-host-network-reader:test')
+        assert not svc.get('privileged') and not svc.get('cap_add')
+        assert not any('docker.sock' in v or 'podman.sock' in v for v in svc['volumes'])
+
+
+def test_native_reader_disable_only_removes_reader(checkout, tmp_path):
+    assert install(checkout, '--apply').returncode == 0
+    library = tmp_path / 'library'
+    library.mkdir()
+    # The external container engine boundary is replaced; Ansible evaluates the
+    # real delivered task and conditions. No real containers are removed here.
+    (library / 'kolla_container.py').write_text('''from ansible.module_utils.basic import AnsibleModule
+import os,json
+m=AnsibleModule(argument_spec=dict(action=dict(type='str'),common_options=dict(type='dict'),name=dict(type='str')))
+with open(os.environ['KHE_CALL_LOG'],'a') as f: f.write(json.dumps(m.params)+'\\n')
+m.exit_json(changed=True)
+''')
+    inventory = tmp_path / 'inventory.yml'
+    inventory.write_text(yaml.safe_dump({'all': {'children': {'prometheus-host-exporter': {'hosts': {
+        'disabled': {'prometheus_host_network_reader_enabled': False},
+        'enabled': {'prometheus_host_network_reader_enabled': True}}}}}}))
+    play = tmp_path / 'play.yml'
+    play.write_text(yaml.safe_dump([{'hosts': 'all', 'gather_facts': False, 'vars': {
+        'ansible_connection': 'local', 'ansible_become': False, 'ansible_python_interpreter': sys.executable,
+        'docker_common_options': {}}, 'tasks': [{'include_tasks': str(checkout / 'ansible/roles/prometheus/tasks/host-network-reader-cleanup.yml')}]}]))
+    log = tmp_path / 'calls.jsonl'
+    env = dict(os.environ, ANSIBLE_LIBRARY=str(library), ANSIBLE_LOCAL_TEMP=str(tmp_path / 'local'),
+               ANSIBLE_REMOTE_TEMP=str(tmp_path / 'remote'), KHE_CALL_LOG=str(log))
+    result = subprocess.run([str(Path(sys.executable).parent / 'ansible-playbook'), '-i', str(inventory), str(play)], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    calls = [json.loads(x) for x in log.read_text().splitlines()]
+    assert calls == [{'action': 'stop_and_remove_container', 'common_options': {}, 'name': 'prometheus_host_network_reader'}]

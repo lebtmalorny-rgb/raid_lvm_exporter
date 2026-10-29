@@ -1,0 +1,25 @@
+# Optional operator thresholds, NOT installed/enabled automatically.
+# Example policy: >1 error/s and >0.1% of packets, with >=100 packets/s.
+# Select values against your NIC workload and counter semantics before installation.
+groups:
+  - name: kolla-network-operator-errors
+    interval: 15s
+    rules:
+      - alert: KollaNetworkReceiveErrorsAbovePolicy
+        expr: >-
+          (kolla_host_net:linux_rx_errors_per_second > 1)
+          and (kolla_host_net:linux_rx_errors_per_second / kolla_host_net:linux_rx_packets_per_second > 0.001)
+          and (kolla_host_net:linux_rx_packets_per_second >= 100)
+          and on(host,backend,device) (kolla_host_network_interface_maintenance == 0)
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'Receive error frequency and ratio exceed operator policy'}
+      - alert: KollaNetworkReceiveDropsAbovePolicy
+        expr: >-
+          (kolla_host_net:linux_rx_drops_detailed_per_second > 1)
+          and (kolla_host_net:linux_rx_drops_detailed_per_second / kolla_host_net:linux_rx_packets_per_second > 0.001)
+          and (kolla_host_net:linux_rx_packets_per_second >= 100)
+          and on(host,backend,device) (kolla_host_network_interface_maintenance == 0)
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'Detailed receive drops exceed operator policy; missed errors are separate'}

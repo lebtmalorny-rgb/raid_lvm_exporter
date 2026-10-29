@@ -1,0 +1,27 @@
+# Merge into /etc/kolla/config/prometheus-host-exporter/<inventory-host>/config.yml.
+# These are example names: replace them with the observed host topology.
+collectors:
+  network:
+    enabled: true
+  ovs:
+    enabled: true
+network:
+  interfaces: [eno1, eno2, ens3f0, ens3f1]
+  expected_interfaces:
+    - {name: eno1, backend: linux, role: management, admin_up: true, speed_bits: 25000000000, mtu: 9000}
+    - {name: eno2, backend: linux, role: management, admin_up: true, speed_bits: 25000000000, mtu: 9000}
+    - {name: ens3f0, backend: ovs, role: provider, admin_up: true, speed_bits: 25000000000, mtu: 9000}
+    - {name: ens3f1, backend: ovs, role: provider, admin_up: true, speed_bits: 25000000000, mtu: 9000}
+  expected_bonds:
+    - name: bond0
+      backend: linux
+      role: management
+      members: [{name: eno1}, {name: eno2}]
+      min_ready_members: 2
+      mtu: 9000
+    - name: uplink
+      backend: ovs
+      role: provider
+      members: [{name: ens3f0}, {name: ens3f1}]
+      min_ready_members: 2
+      allow_lacp_fallback: false
