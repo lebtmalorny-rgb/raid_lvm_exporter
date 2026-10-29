@@ -108,3 +108,27 @@ def test_schema_matches_api(service):
     assert schema_path.exists(), "inventory schema missing"
     data = json.loads(get(base + "/api/v1/inventory")[1])
     check(data, json.loads(schema_path.read_text()))
+
+
+def test_acceptance_checks_identity_and_readiness_without_dumping_inventory(service):
+    import sys
+    base, store = service({})
+    command = [sys.executable, 'tools/acceptance.py', base, '--expected-host', 'host']
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert 'PASS' in result.stdout
+    assert 'os_id' not in result.stdout
+    store.fail('system', 'permission_denied')
+    result = subprocess.run(command, capture_output=True, text=True)
+    assert result.returncode != 0
+
+
+def test_acceptance_refuses_to_send_tokens_over_remote_plaintext(tmp_path):
+    import sys
+    token = tmp_path / 'token'
+    token.write_text('private-example')
+    result = subprocess.run([sys.executable, 'tools/acceptance.py', 'http://192.0.2.10:9188',
+                             '--metrics-token-file', str(token)], capture_output=True, text=True)
+    assert result.returncode != 0
+    assert 'TLS' in result.stderr
+    assert 'private-example' not in result.stdout + result.stderr

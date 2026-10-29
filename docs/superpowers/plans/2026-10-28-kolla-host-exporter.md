@@ -49,14 +49,14 @@ and versioned fixtures. `docs/` and `tools/` carry operator procedures and verif
 Result has data, partial, skipped and supported. Config explicitly names root paths,
 interval/deadline and enabled/required; no arbitrary commands or HTTP-selected paths.
 
-- [ ] Write tests for host identity from fixture root, unavailable mandatory OS data,
+- [x] Write tests for host identity from fixture root, unavailable mandatory OS data,
   DMI/NUMA topology, dpkg installed-only multiarch, RPM epoch/release, comm containing
   spaces/parentheses, PID reuse, process grouping and stopped runtime containers.
-- [ ] Run `pytest tests/test_collectors.py tests/test_config.py -q`; expect missing feature failure.
-- [ ] Implement parsers and read-only collectors; enforce sizes, fixed subprocess argv,
+- [x] Run `pytest tests/test_collectors.py tests/test_config.py -q`; expect missing feature failure.
+- [x] Implement parsers and read-only collectors; enforce sizes, fixed subprocess argv,
   timeout, restricted GET routes and package allowlist. Invalid configuration fails early.
-- [ ] Run the full suite; expect all implemented boundary tests pass.
-- [ ] Commit collector/package/config unit.
+- [x] Run the full suite; expect all implemented boundary tests pass.
+- [x] Commit collector/package/config unit.
 
 ### Task 2: Snapshot scheduling, metrics and HTTP service
 
@@ -67,16 +67,16 @@ interval/deadline and enabled/required; no arbitrary commands or HTTP-selected p
 `SnapshotStore.view(now)` produces immutable snapshots. Metrics consume this view.
 HTTP routes consume the same view. Scheduler independently runs bounded collectors.
 
-- [ ] Write time-controlled tests: stale at two intervals, missing required readiness,
+- [x] Write time-controlled tests: stale at two intervals, missing required readiness,
   optional failure, partial does not advance success, deadline termination and recovery.
-- [ ] Write real HTTP tests: concurrent metrics, no collector on scrape, pagination with
+- [x] Write real HTTP tests: concurrent metrics, no collector on scrape, pagination with
   snapshot ID, unsupported paths, absent/incorrect token, HTTP inventory config rejection,
   TLS accepted connection, response/request limits, safe errors.
-- [ ] Run focused tests; expect missing scheduler/service behavior.
-- [ ] Implement isolated timed collector execution, bounded HTTP workers, snapshot store,
+- [x] Run focused tests; expect missing scheduler/service behavior.
+- [x] Implement isolated timed collector execution, bounded HTTP workers, snapshot store,
   metrics via prometheus_client, CLI validation and graceful shutdown.
-- [ ] Run the full suite and JSON schema/exposition validation; expect pass.
-- [ ] Commit runtime unit.
+- [x] Run the full suite and JSON schema/exposition validation; expect pass.
+- [x] Commit runtime unit.
 
 ### Task 3: Kolla image and reproducible build
 
@@ -87,13 +87,13 @@ HTTP routes consume the same view. Scheduler independently runs bounded collecto
 **Interfaces:** package installs `kolla-host-exporter`; source archive name matches image;
 external template inherits prometheus-base; commands use pinned Kolla checkout/venv.
 
-- [ ] Write rendering tests using real Kolla templates/macros to validate dependency graph,
+- [x] Write rendering tests using real Kolla templates/macros to validate dependency graph,
   correct binary/config paths, package mapping and absence of runtime package installation.
-- [ ] Run before template exists; expect failure.
-- [ ] Implement template, pinned local/archive sources, wheelhouse build support and wrapper.
-- [ ] Run Kolla list/dependency/template commands across three distros/two architectures;
+- [x] Run before template exists; expect failure.
+- [x] Implement template, pinned local/archive sources, wheelhouse build support and wrapper.
+- [x] Run Kolla list/dependency/template commands across three distros/two architectures;
   attempt a real Linux container build/run when Docker is available. Record exact limits.
-- [ ] Commit image unit.
+- [x] Commit image unit.
 
 ### Task 4: Native Kolla-Ansible integration
 
@@ -103,15 +103,15 @@ external template inherits prometheus-base; commands use pinned Kolla checkout/v
 **Interfaces:** new prometheus service uses native common tasks and config_files;
 upstream revisions in manifest; `apply.py --check|--apply|--reverse CHECKOUT`.
 
-- [ ] Test installer against temporary git checkout: exact revision success, idempotence,
+- [x] Test installer against temporary git checkout: exact revision success, idempotence,
   wrong revision failure, reverse preserving unrelated edits and no partial application.
-- [ ] Test generated configs for Docker/Podman, collectors off, inventory TLS/token,
+- [x] Test generated configs for Docker/Podman, collectors off, inventory TLS/token,
   IPv6, host overrides, source maps, socket access, healthcheck and disabled service.
-- [ ] Run focused suite before implementation; expect failure.
-- [ ] Create patch extending prometheus service/defaults/group vars/inventory/config/prechecks/
+- [x] Run focused suite before implementation; expect failure.
+- [x] Create patch extending prometheus service/defaults/group vars/inventory/config/prechecks/
   handlers/scrape and implement guarded apply/reverse. Use config overrides for collectors.
-- [ ] Run patch replay and native Ansible syntax/genconfig using fixtures; full suite pass.
-- [ ] Commit integration unit.
+- [x] Run patch replay and native Ansible syntax/genconfig using fixtures; full suite pass.
+- [x] Commit integration unit.
 
 ### Task 5: Monitoring profiles and visualisation
 
@@ -121,14 +121,14 @@ upstream revisions in manifest; `apply.py --check|--apply|--reverse CHECKOUT`.
 **Interfaces:** own metric names and identity mapping are shared with Task 2/4. Stock
 metric families refer to pinned exporters and have source-specific instance/host labels.
 
-- [ ] Define catalogue (type/unit/labels/source/limits/check) before adding metric families.
-- [ ] Write rules tests for collector failure/stale, down, unexpected restart and resource
+- [x] Define catalogue (type/unit/labels/source/limits/check) before adding metric families.
+- [x] Write rules tests for collector failure/stale, down, unexpected restart and resource
   conditions, including no-data optional source. Test IPv6/different-name dashboard queries.
-- [ ] Run checks before rules/dashboard exist; expect failure.
-- [ ] Add Grafana dashboard, alert/recording rules, full/optional profiles including bounded
+- [x] Run checks before rules/dashboard exist; expect failure.
+- [x] Add Grafana dashboard, alert/recording rules, full/optional profiles including bounded
   runtime proxy, BMC, SMART/FC/multipath integration, exact upstream metric catalogue.
-- [ ] Run promtool check config/rules and rule tests; validate dashboard JSON/selectors.
-- [ ] Commit monitoring unit.
+- [x] Run promtool check config/rules and rule tests; validate dashboard JSON/selectors.
+- [x] Commit monitoring unit.
 
 ### Task 6: Operator delivery and acceptance
 
@@ -137,10 +137,10 @@ metric families refer to pinned exporters and have source-specific instance/host
 
 **Interfaces:** use commands and artifacts implemented in Tasks 1–5, no unimplemented examples.
 
-- [ ] Document build/install/registry/deploy/reconfigure/upgrade/rollback, offline prerequisites,
+- [x] Document build/install/registry/deploy/reconfigure/upgrade/rollback, offline prerequisites,
   socket/TLS permissions, support matrix and field troubleshooting in Russian.
-- [ ] Supply a read-only runtime acceptance script; deployment changes remain explicit commands.
-- [ ] Run full pytest, package build/install, template/replay/config/rules checks and HTTP smoke.
-- [ ] Record passed versus unperformed checks and known limits; produce source release tarball.
-- [ ] Commit final delivery and request one independent whole-project review; fix material
+- [x] Supply a read-only runtime acceptance script; deployment changes remain explicit commands.
+- [x] Run full pytest, package build/install, template/replay/config/rules checks and HTTP smoke.
+- [x] Record passed versus unperformed checks and known limits; produce source release tarball.
+- [x] Commit final delivery and request one independent whole-project review; fix material
   findings with regression tests, run final verification and report exact deliverables.

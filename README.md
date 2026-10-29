@@ -1,0 +1,36 @@
+# Kolla host exporter 0.1.0
+
+Комплект исходников, сборки образа и интеграции с Kolla-Ansible Epoxy 2025.1.
+Новый exporter собирает инвентаризацию ОС, пакетов, процессов, topology/NUMA/DMI
+и, по выбору, список контейнеров. Node, OpenStack, Libvirt exporters и cAdvisor
+сохраняют собственные метрики; общий Grafana dashboard связывает источники.
+
+Образ `prometheus-host-exporter` наследует штатный `prometheus-base`, собирается
+`kolla-build` и запускается через `kolla_start`/`config_files`. Patch расширяет
+существующую роль `prometheus`; отдельного менеджера контейнеров нет.
+
+1. [Сборка, зависимости и поддерживаемые платформы](docs/build.md).
+2. [Деплой, конфигурация, TLS, обновление и откат](docs/deploy.md).
+3. [Каталог метрик и границы источников](docs/metrics.md).
+4. [Приёмка и диагностика](docs/acceptance.md).
+5. [Что действительно проверено](docs/validation.md).
+
+Начало работы на build/deploy машине с Python 3.10–3.12, Git и Docker:
+
+```sh
+PYTHON=python3.11 tools/bootstrap-dev.sh
+tools/verify.sh
+```
+
+Bootstrap скачивает зависимости и pinned upstream sources; кластер не меняет.
+`versions.json` и `integration/kolla-ansible/manifest.json` задают точные revisions.
+Patch отклоняет другой HEAD. Переход на ITkey/PVS fork требует отдельного переноса.
+
+`/metrics`, `/healthz`, `/readyz`; JSON `/api/v1/inventory` выключен по умолчанию.
+Сетевой inventory требует TLS и отдельного bearer token. Сервис непривилегированный;
+опциональный HAProxy ограничивает runtime API одним GET. Сам proxy имеет доступ
+к привилегированному сокету runtime, поэтому его образ и конфиг — доверенная часть.
+
+Локальные тесты и запуск на fixtures не заменяют Linux/OpenStack приёмку.
+Redfish/multipath профили подключают существующие exporters и проверяют доступность;
+vendor-specific метрики и настройка SAN в этот release не входят.

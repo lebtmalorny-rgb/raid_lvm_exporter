@@ -1,0 +1,82 @@
+# Приёмка на Linux/OpenStack
+
+Скрипт делает только GET и не меняет кластер. Сначала подтвердите конфигурацию
+образа и host mounts, затем HTTP и данные. Пример для выключенного inventory:
+
+```sh
+tools/acceptance.sh http://192.0.2.10:9188 --expected-host compute-a
+```
+
+Для защищённого inventory и metrics:
+
+```sh
+tools/acceptance.sh https://192.0.2.10:9188 --expected-host compute-a --ca-file /secure/monitoring-ca.crt --metrics-token-file /secure/compute-a.metrics.token --inventory-token-file /secure/compute-a.inventory.token
+```
+
+IP/пути в примерах заменяются операторскими. Скрипт проверяет HTTP/readiness,
+Prometheus exposition, host label, отказ без токена и доступ по токену. Он не
+выводит inventory или секреты. Redirects отключены; отправка tokens по plaintext
+за пределы loopback отклоняется. Без inventory token ожидается выключенный API (404).
+
+Проверки на compute (Docker; для Podman замените CLI):
+
+```sh
+docker exec prometheus_host_exporter /opt/host-exporter/bin/kolla-host-exporter --config /etc/host-exporter/config.yml --check-config
+docker exec prometheus_host_exporter /opt/host-exporter/bin/kolla-host-exporter --config /etc/host-exporter/config.yml --healthcheck
+docker exec prometheus_host_exporter kolla_set_configs --check
+docker inspect --format '{{json .State.Health}}' prometheus_host_exporter
+docker inspect --format '{{json .Mounts}}' prometheus_host_exporter
+docker inspect --format '{{.Config.User}} {{.HostConfig.Privileged}} {{.HostConfig.PidMode}}' prometheus_host_exporter
+```
+
+Ожидается непривилегированный сервис, host PID namespace, read-only источники,
+отсутствие прямого runtime socket в mounts exporter. `kolla_set_configs --check`
+проверяет доставку файлов, но не доказывает работоспособность источников.
+
+Последовательность стендовой приёмки:
+
+1. Сверьте hostname/kernel/os-release, версии нескольких пакетов и CPU/NUMA с
+   хостом. Для RPM проверьте реальную SQLite DB и query read-only под UID exporter.
+2. Сверьте процессы по `comm` (не cmdline), CPU delta после двух циклов, RSS/threads
+   заданных групп; учитывайте shared RSS и недоступность чужих proc при hidepid.
+3. Сравните runtime список с `docker ps -a`/`podman ps -a`, включая остановленный
+   тестовый контейнер; подтвердите отказ proxy на POST/DELETE и чужие GET routes.
+4. В Prometheus Targets убедитесь в `UP`. Проверьте явные source mappings, Nova
+   capacity и VM identities; счётчики гостевой RAM доступны только при balloon stats.
+5. Импортируйте/provision dashboard, выберите datasource и compute. Проверьте
+   живые панели, несовпадающие inventory/Nova/OS names и IPv6. Отсутствующие
+   optional devices должны давать No data, а не «здоровый ноль».
+6. На тестовом узле имитируйте недоступный optional source; убедитесь, что другие
+   collectors и HTTP живы, появляются failed/stale, прежний snapshot не считается
+   новым. После восстановления данные должны обновиться. Эта проверка требует
+   отдельного согласованного окна изменения, скрипт её не выполняет.
+7. Выполните два последовательных reconfigure, сравните container ID/start time и
+   конфиги. Второй запуск без изменений не должен перезапускать сервис. Проверьте
+   upgrade image tag и возврат прежнего; проверьте остановку и удаление отдельно.
+8. Под рабочей нагрузкой измерьте длительность каждого collector, CPU/RSS самого
+   exporter, latency и объём `/metrics`, inventory pagination и cardinality.
+
+Default limits: 10 000 records; source file 16 MiB; результат worker 8 MiB;
+HTTP response 4 MiB; страница 500 records; 16 HTTP workers; request timeout 5 s.
+Предел snapshot применяется к каждому collector вместе с его state. Данные
+больше лимита дают ошибку/partial, а не молчаливое подтверждение полного inventory.
+Для 413 запросите `?section=packages&offset=0&limit=100`; передавайте snapshot_id
+на следующих страницах. При 409 начните чтение заново: snapshot успел измениться.
+
+## Диагностика
+
+| Симптом | Проверка |
+|---|---|
+| readyz 503 | required system collector, доступ к /host/etc и /host/proc, ошибки startup |
+| collector supported=0 | формат RPM DB, доступность runtime API/инструмента/источника |
+| success=0, stale=0 | последний цикл неудачен, но прежний полный снимок ещё свежий |
+| stale=1 | с полного успешного снимка прошло два интервала либо его ещё нет |
+| metrics 401 | отдельный metrics.token и credentials_file Prometheus |
+| inventory 404/401 | выключен API / требуется inventory token |
+| TLS healthcheck failed | SAN, срок сертификата, полная цепочка доверия, реальный listen IP |
+| контейнеры не видны | proxy включён, rootful socket существует, права proxy, ACL route |
+| пустые VM/Nova панели | конкретные metric families и labels, API microversion, source target mapping |
+
+Подробный JSON inventory содержит чувствительные сведения об инфраструктуре.
+Храните дампы как диагностические данные с ограниченным доступом, не прикладывайте
+их целиком к публичным issue. Логи/конфиги приложений exporter не собирает.
