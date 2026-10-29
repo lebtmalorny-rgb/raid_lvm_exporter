@@ -132,6 +132,10 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
     assert job["static_configs"][0]["targets"] == ["[2001:db8::10]:9188"]
     assert job["authorization"]["credentials_file"] == "/token"
     assert config["alerting"]["alertmanagers"] is not None
+    config_path = tmp_path / "prometheus.yml"
+    config_path.write_text(yaml.safe_dump(config))
+    check = run(ROOT / "artifacts/promtool", "check", "config", "--syntax-only", config_path)
+    assert check.returncode == 0, check.stdout + check.stderr
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
@@ -204,4 +208,3 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     assert "/proc:/host/proc:ro" in volumes
     assert not any("/sys:" in v or "/var/lib/dpkg:" in v for v in volumes)
     assert not any("docker.sock" in v or "podman.sock" in v for v in volumes)
-

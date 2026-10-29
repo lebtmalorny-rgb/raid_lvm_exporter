@@ -1,0 +1,1649 @@
+{
+  "uid": "kolla-host-overview",
+  "title": "Kolla — host and hypervisor",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "kolla",
+    "host"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "label": "Prometheus"
+      },
+      {
+        "name": "host",
+        "label": "Inventory host",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": "label_values(kolla_host_exporter_build_info, host)",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "node_target",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": "label_values(kolla_host_target_info{host=\"$host\",source=\"node\"}, target)",
+        "refresh": 1,
+        "hide": 2,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "libvirt_target",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": "label_values(kolla_host_target_info{host=\"$host\",source=\"libvirt\"}, target)",
+        "refresh": 1,
+        "hide": 2,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "nova_host",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": "label_values(kolla_host_target_info{host=\"$host\",source=\"nova\"}, target)",
+        "refresh": 1,
+        "hide": 2,
+        "multi": false,
+        "includeAll": false
+      },
+      {
+        "name": "cadvisor_target",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "query": "label_values(kolla_host_target_info{host=\"$host\",source=\"cadvisor\"}, target)",
+        "refresh": 1,
+        "hide": 2,
+        "multi": false,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Host identity",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_info{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Collector success — 1 means complete",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_collector_success{host=\"$host\"} and on(host,collector,job,instance) (kolla_host_collector_enabled{host=\"$host\"} == 1)",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Snapshot age",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_collector_snapshot_age_seconds{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "CPU busy",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - avg(rate(node_cpu_seconds_total{instance=\"$node_target\",mode=\"idle\"}[$__rate_interval]))",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "OS available RAM",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemAvailable_bytes{instance=\"$node_target\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Load 1 / 5 / 15",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"node_load1|node_load5|node_load15\",instance=\"$node_target\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Swap used",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_SwapTotal_bytes{instance=\"$node_target\"} - node_memory_SwapFree_bytes{instance=\"$node_target\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "CPU PSI waiting",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_pressure_cpu_waiting_seconds_total{instance=\"$node_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Filesystem available",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_filesystem_avail_bytes{instance=\"$node_target\",fstype!~\"tmpfs|overlay|squashfs\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Disk read bytes/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 32
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_read_bytes_total{instance=\"$node_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Disk write bytes/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_written_bytes_total{instance=\"$node_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Network receive bytes/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 40
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_bytes_total{instance=\"$node_target\",device!=\"lo\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Network transmit bytes/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 48
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_transmit_bytes_total{instance=\"$node_target\",device!=\"lo\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Network errors/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 48
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_errs_total{instance=\"$node_target\"}[$__rate_interval]) + rate(node_network_transmit_errs_total{instance=\"$node_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Uptime",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - node_boot_time_seconds{instance=\"$node_target\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Nova allocated vCPUs",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "openstack_nova_vcpus_used{hostname=\"$nova_host\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Nova physical vCPUs",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "openstack_nova_vcpus_available{hostname=\"$nova_host\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Nova allocated memory (not OS usage)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "openstack_nova_memory_used_bytes{hostname=\"$nova_host\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Nova running VMs",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 72
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "openstack_nova_running_vms{hostname=\"$nova_host\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "VM CPU cores consumed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 72
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(libvirt_domain_info_cpu_time_seconds_total{instance=\"$libvirt_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "VM libvirt memory allocation",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "libvirt_domain_info_memory_usage_bytes{instance=\"$libvirt_target\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "VM balloon usable memory",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "libvirt_domain_memory_stats_usable_bytes{instance=\"$libvirt_target\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "VM states",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 88
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "libvirt_domain_info_state{instance=\"$libvirt_target\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "VM OpenStack identities",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 88
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "libvirt_domain_openstack_info{instance=\"$libvirt_target\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Container CPU cores",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 96
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(container_cpu_usage_seconds_total{instance=\"$cadvisor_target\",name!=\"\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Container working set",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 96
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "container_memory_working_set_bytes{instance=\"$cadvisor_target\",name!=\"\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "All runtime containers, including stopped",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 104
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_container_state{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Installed package count",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 104
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_packages_total{host=\"$host\"}",
+          "instant": true,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Allowlisted package versions",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 112
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_package_info{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Process group CPU cores",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 112
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_process_group_cpu_ratio{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Process group RSS sum",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 120
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_process_group_rss_bytes{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "CPU topology / NUMA CPUs",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 120
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_numa_cpus{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "DMI / BIOS summary",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 128
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_dmi_info{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Systemd failed units",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 128
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_systemd_unit_state{instance=\"$node_target\",state=\"failed\"} == 1",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "FC link failures/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 136
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_fibrechannel_link_failure_total{instance=\"$node_target\"}[$__rate_interval])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Optional endpoints — absent means not configured",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 136
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=~\"host-optional|host-ipmi\",host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "BMC sensor collection",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 144
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ipmi_up{job=\"host-ipmi\",host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "BMC temperature",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 144
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ipmi_temperature_celsius{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "BMC power",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 152
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ipmi_dcmi_power_consumption_current_watts{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "BMC fan speed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 152
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rotrpm",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ipmi_fan_speed_rpm{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "BMC sensor status — 0 nominal, 1 warning, 2 critical",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 160
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ipmi_sensor_state{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "title": "VM disk reads",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 160
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(libvirt_domain_block_stats_read_bytes_total{instance=\"$libvirt_target\"}[$__rate_interval])",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "title": "VM disk writes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 168
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(libvirt_domain_block_stats_write_bytes_total{instance=\"$libvirt_target\"}[$__rate_interval])",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "title": "VM network receive",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 168
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(libvirt_domain_interface_stats_receive_bytes_total{instance=\"$libvirt_target\"}[$__rate_interval])",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "title": "VM network transmit",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 176
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(libvirt_domain_interface_stats_transmit_bytes_total{instance=\"$libvirt_target\"}[$__rate_interval])",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "title": "SMART temperatures",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 176
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_temperature{host=\"$host\",temperature_type=\"current\"}",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "title": "SMART device status — 1 passed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 184
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_smart_status{host=\"$host\"}",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "title": "SMART query exit bitmask",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 184
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_smartctl_exit_status{host=\"$host\"}",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "title": "Storage / Redfish source availability",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 192
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"host-optional\",host=\"$host\",source=~\"multipath|redfish\"}",
+          "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
+        }
+      ]
+    }
+  ],
+  "annotations": {
+    "list": []
+  }
+}

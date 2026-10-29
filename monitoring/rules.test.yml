@@ -1,0 +1,120 @@
+rule_files:
+- host-exporter.rules.yml
+evaluation_interval: 30s
+tests:
+- name: failure, stale, down, restart and explicit IPv6 mapping
+  interval: 30s
+  input_series:
+  - series: kolla_host_collector_success{host="inventory-a",collector="packages",instance="[2001:db8::10]:9188",job="host-exporter-inventory-a"}
+    values: 0+0x40
+  - series: kolla_host_collector_enabled{host="inventory-a",collector="packages",instance="[2001:db8::10]:9188",job="host-exporter-inventory-a"}
+    values: 1+0x40
+  - series: kolla_host_collector_stale{host="inventory-a",collector="packages",instance="[2001:db8::10]:9188",job="host-exporter-inventory-a"}
+    values: 1+0x40
+  - series: up{job="host-exporter-inventory-b",instance="192.0.2.11:9188",exporter_host="inventory-b"}
+    values: 0+0x40
+  - series: kolla_host_collector_runs_total{host="inventory-a",collector="system"}
+    values: 0 1 2 0 1 2 3 4 5 6
+  - series: kolla_host_target_info{host="inventory-a",source="node",target="[2001:db8::10]:9100",instance="[2001:db8::10]:9188"}
+    values: 1+0x40
+  - series: node_cpu_seconds_total{instance="[2001:db8::10]:9100",mode="idle",cpu="0"}
+    values: 0+1x40
+  - series: node_memory_MemAvailable_bytes{instance="[2001:db8::10]:9100"}
+    values: 5+0x40
+  - series: node_memory_MemTotal_bytes{instance="[2001:db8::10]:9100"}
+    values: 100+0x40
+  - series: node_memory_MemAvailable_bytes{instance="unmapped:9100"}
+    values: 1+0x40
+  - series: node_memory_MemTotal_bytes{instance="unmapped:9100"}
+    values: 100+0x40
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: KollaHostCollectorFailed
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        host: inventory-a
+        collector: packages
+        instance: '[2001:db8::10]:9188'
+        job: host-exporter-inventory-a
+      exp_annotations:
+        summary: Enabled collector has no complete successful result
+  - eval_time: 20m
+    alertname: KollaHostCollectorStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        host: inventory-a
+        collector: packages
+        instance: '[2001:db8::10]:9188'
+        job: host-exporter-inventory-a
+      exp_annotations:
+        summary: Collector snapshot is stale
+  - eval_time: 20m
+    alertname: KollaHostExporterDown
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        job: host-exporter-inventory-b
+        instance: 192.0.2.11:9188
+        exporter_host: inventory-b
+      exp_annotations:
+        summary: Host exporter endpoint unavailable
+  - eval_time: 20m
+    alertname: KollaHostCpuHigh
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        host: inventory-a
+        instance: '[2001:db8::10]:9100'
+      exp_annotations:
+        summary: Host CPU busy above 90 percent
+  - eval_time: 20m
+    alertname: KollaHostMemoryHigh
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+        host: inventory-a
+        instance: '[2001:db8::10]:9100'
+      exp_annotations:
+        summary: Host available memory below 10 percent
+  - eval_time: 4m
+    alertname: KollaHostExporterRestarted
+    exp_alerts:
+    - exp_labels:
+        host: inventory-a
+        collector: system
+        severity: info
+      exp_annotations:
+        summary: Exporter counter reset observed; correlate with maintenance
+  - eval_time: 20m
+    alertname: KollaHostOptionalSourceDown
+    exp_alerts: []
+  promql_expr_test:
+  - eval_time: 20m
+    expr: kolla_host:memory_used_ratio
+    exp_samples:
+    - labels: kolla_host:memory_used_ratio{host="inventory-a",instance="[2001:db8::10]:9100"}
+      value: 0.95
+- name: disabled and absent optional collectors do not alert
+  interval: 30s
+  input_series:
+  - series: kolla_host_collector_enabled{host="a",collector="containers"}
+    values: 0+0x40
+  - series: kolla_host_collector_success{host="a",collector="containers"}
+    values: 0+0x40
+  - series: kolla_host_collector_stale{host="a",collector="containers"}
+    values: 1+0x40
+  alert_rule_test:
+  - eval_time: 20m
+    alertname: KollaHostCollectorFailed
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: KollaHostCollectorStale
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: KollaHostOptionalSourceDown
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: KollaHostIpmiCollectionFailed
+    exp_alerts: []

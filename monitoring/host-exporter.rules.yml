@@ -1,0 +1,49 @@
+groups:
+  - name: kolla-host
+    interval: 30s
+    rules:
+      - record: kolla_host:node_target
+        expr: max by (host, instance) (label_replace(kolla_host_target_info{source="node"}, "instance", "$1", "target", "(.+)"))
+      - record: kolla_host:cpu_busy_ratio
+        expr: (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) * on (instance) group_left (host) kolla_host:node_target
+      - record: kolla_host:memory_used_ratio
+        expr: (1 - max by (instance) (node_memory_MemAvailable_bytes) / max by (instance) (node_memory_MemTotal_bytes)) * on (instance) group_left (host) kolla_host:node_target
+      - alert: KollaHostExporterDown
+        expr: up{job=~"host-exporter-.+"} == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: 'Host exporter endpoint unavailable'}
+      - alert: KollaHostCollectorFailed
+        expr: (kolla_host_collector_success == 0) and on (job, instance, host, collector) (kolla_host_collector_enabled == 1)
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: 'Enabled collector has no complete successful result'}
+      - alert: KollaHostCollectorStale
+        expr: (kolla_host_collector_stale == 1) and on (job, instance, host, collector) (kolla_host_collector_enabled == 1)
+        for: 1m
+        labels: {severity: warning}
+        annotations: {summary: 'Collector snapshot is stale'}
+      - alert: KollaHostExporterRestarted
+        expr: resets(kolla_host_collector_runs_total{collector="system"}[10m]) > 0
+        labels: {severity: info}
+        annotations: {summary: 'Exporter counter reset observed; correlate with maintenance'}
+      - alert: KollaHostCpuHigh
+        expr: kolla_host:cpu_busy_ratio > 0.90
+        for: 15m
+        labels: {severity: warning}
+        annotations: {summary: 'Host CPU busy above 90 percent'}
+      - alert: KollaHostMemoryHigh
+        expr: kolla_host:memory_used_ratio > 0.90
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: 'Host available memory below 10 percent'}
+      - alert: KollaHostOptionalSourceDown
+        expr: up{job=~"host-optional|host-ipmi"} == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'Configured optional endpoint unavailable'}
+      - alert: KollaHostIpmiCollectionFailed
+        expr: ipmi_up{job="host-ipmi"} == 0
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: 'IPMI endpoint responds but sensor collection failed'}

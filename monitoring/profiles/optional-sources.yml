@@ -1,0 +1,23 @@
+# Merge through /etc/kolla/config/prometheus/prometheus.yml.d/host-optional.yml.
+# Targets are empty until the operator supplies real endpoints and host labels.
+scrape_configs:
+  - job_name: host-optional
+    scrape_interval: 60s
+    scrape_timeout: 10s
+    file_sd_configs:
+      - files: [/etc/prometheus/extras/host-exporter/optional-targets.json]
+  - job_name: host-ipmi
+    metrics_path: /ipmi
+    scrape_interval: 60s
+    scrape_timeout: 30s
+    file_sd_configs:
+      - files: [/etc/prometheus/extras/host-exporter/ipmi-targets.json]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - source_labels: [exporter_address]
+        target_label: __address__
+      - action: labeldrop
+        regex: exporter_address
