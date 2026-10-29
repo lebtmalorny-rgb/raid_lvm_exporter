@@ -44,7 +44,8 @@ def collect(config, previous=None):
     # bond members are selected by default. DPDK types remain visible in inventory.
     observed = {i['name'] for i in data['items']}
     data['items'] = [i for i in data['items'] if i['name'] in selected or i['type'] == 'dpdk']
-    if len(data['items']) > config['collectors']['network']['max_interfaces'] or len(data['bonds']) > config['collectors']['network']['max_bonds']:
+    missing = set(expected) - observed if data['sources']['ovsdb']['success'] and data.get('complete') else set()
+    if len(data['items']) + len(missing) > config['collectors']['network']['max_interfaces'] or len(data['bonds']) > config['collectors']['network']['max_bonds']:
         raise ValueError('OVS selected entity limit')
     for item in data['items']:
         intent = expected.get(item['name'], {})

@@ -54,6 +54,9 @@ allow_lacp_fallback, maintenance. Норма `min_ready_members` не измен
 считаются пригодные members выбранного aggregator. Намеренный standby aggregator
 сам по себе не является ошибкой LACP. Без заданной нормы соответствующая policy
 не публикуется. Роль портов задаётся явно в expected_interfaces.
+OVS balance-tcp требует negotiated LACP: LACP off не является рабочим режимом,
+даже если настроен fallback flag. Отдельно учитывается реально наблюдаемый
+fallback в active-backup.
 
 ## Prometheus и Grafana
 

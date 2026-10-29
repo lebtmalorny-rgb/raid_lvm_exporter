@@ -112,7 +112,8 @@ def test_proxy_config_targets_only_local_runtime(checkout):
     assert result["config_files"][0]["dest"] == "/etc/haproxy/host-runtime.cfg"
 
 
-def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout, tmp_path):
+@pytest.mark.parametrize('evaluation_interval', [None, '30s'])
+def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout, tmp_path, evaluation_interval):
     import re
     assert install(checkout, "--apply").returncode == 0
     source = (checkout / "ansible/roles/prometheus/templates/prometheus.yml.j2").read_text()
@@ -127,15 +128,20 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
     env.filters.update(bool=bool, to_json=json.dumps, basename=os.path.basename,
         kolla_address=lambda *args, **kw: "2001:db8::10",
         put_address_in_context=lambda address, *args: "[" + address + "]")
-    config = yaml.safe_load(env.from_string(source).render(**variables))
+    if evaluation_interval is not None:
+        variables['prometheus_evaluation_interval'] = evaluation_interval
+    rendered = env.from_string(source).render(**variables)
+    config = yaml.safe_load(rendered)
     job = next(j for j in config["scrape_configs"] if j["job_name"] == "host-exporter-inventory-a")
     assert job["static_configs"][0]["targets"] == ["[2001:db8::10]:9188"]
     assert job["authorization"]["credentials_file"] == "/token"
     assert config["alerting"]["alertmanagers"] is not None
     config_path = tmp_path / "prometheus.yml"
-    config_path.write_text(yaml.safe_dump(config))
+    # Validate the delivered text: a YAML load/dump would erase duplicate keys.
+    config_path.write_text(rendered)
     check = run(ROOT / "artifacts/promtool", "check", "config", "--syntax-only", config_path)
     assert check.returncode == 0, check.stdout + check.stderr
+    assert config['global']['evaluation_interval'] == (evaluation_interval or '15s')
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])

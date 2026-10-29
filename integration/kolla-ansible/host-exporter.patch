@@ -435,17 +435,19 @@ index 0000000..7f0c56c
 +  "config_files": [{"source": "{{ container_config_directory }}/host-runtime.cfg", "dest": "/etc/haproxy/host-runtime.cfg", "owner": "root", "perm": "0600"}]
 +}
 diff --git a/ansible/roles/prometheus/templates/prometheus.yml.j2 b/ansible/roles/prometheus/templates/prometheus.yml.j2
-index 6176a4b..e3d18ee 100644
+index 6176a4b..1f9d471 100644
 --- a/ansible/roles/prometheus/templates/prometheus.yml.j2
 +++ b/ansible/roles/prometheus/templates/prometheus.yml.j2
-@@ -1,5 +1,6 @@
+@@ -1,7 +1,7 @@
  global:
    scrape_interval: {{ prometheus_scrape_interval }}
-+  evaluation_interval: {{ prometheus_evaluation_interval | default("1m") }}
    scrape_timeout: 10s
-   evaluation_interval: 15s
+-  evaluation_interval: 15s
++  evaluation_interval: {{ prometheus_evaluation_interval | default("15s") }}
  {% if prometheus_external_labels %}
-@@ -33,6 +34,7 @@ scrape_configs:
+   external_labels:
+ {% for label, value in prometheus_external_labels.items() %}
+@@ -33,6 +33,7 @@ scrape_configs:
  
  {% if enable_prometheus_node_exporter | bool %}
    - job_name: node
@@ -453,7 +455,7 @@ index 6176a4b..e3d18ee 100644
      static_configs:
  {% for host in groups['prometheus-node-exporter'] %}
        - targets:
-@@ -241,6 +243,22 @@ scrape_configs:
+@@ -241,6 +242,22 @@ scrape_configs:
  {% endfor %}
  {% endif %}
  
@@ -476,7 +478,7 @@ index 6176a4b..e3d18ee 100644
  {% if enable_prometheus_alertmanager | bool %}
    - job_name: alertmanager
      static_configs:
-@@ -278,3 +296,4 @@ alerting:
+@@ -278,3 +295,4 @@ alerting:
  {% endif %}
  {% endfor %}
  {% endif %}

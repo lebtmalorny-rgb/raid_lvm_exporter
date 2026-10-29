@@ -55,6 +55,11 @@ def evaluate_bond(bond, expected=None):
                 ready = False if ready is False or lacp is False else (True if ready is True and lacp is True else None)
             if b['backend'] == 'ovs' and b.get('lacp_status') == 'configured':
                 ready = False
+        # OVS cannot forward in balance-tcp without negotiated LACP, even
+        # when LACP is disabled. An observed fallback uses effective_mode
+        # active-backup and therefore keeps its independent readiness path.
+        if b['backend'] == 'ovs' and mode == 'balance-tcp' and b.get('lacp_status') != 'negotiated':
+            ready = False
         if not supported or b.get('runtime_complete') is False:
             ready = None
         if ready is not None:

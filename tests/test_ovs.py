@@ -1,4 +1,5 @@
 import importlib
+import io
 import json
 from pathlib import Path
 import socket
@@ -75,6 +76,20 @@ def test_configured_lacp_without_fallback_blocks_forwarding():
     lacp = (FIX / 'lacp-show.txt').read_text().replace('active negotiated', 'active')
     result = mod('ovs_parser').normalize(database(), text, lacp, 'ovs-vswitchd (Open vSwitch) 3.3.0')
     b = evaluate_bond(result['bonds'][0])
+    assert b['counts']['eligible'] == 0
+    assert b['local_forwarding_available'] == 0
+
+
+@pytest.mark.parametrize('fallback', [False, True])
+def test_balance_tcp_with_lacp_off_blocks_forwarding(fallback):
+    rows = database()
+    rows[2]['rows'][0]['lacp'] = 'off'
+    rows[2]['rows'][0]['other_config'] = ['map', [['lacp-fallback-ab', str(fallback).lower()]]]
+    text = (FIX / 'bond-show.txt').read_text().replace('lacp_status: negotiated', 'lacp_status: off')
+    text = text.replace('lacp_fallback_ab: true', 'lacp_fallback_ab: ' + str(fallback).lower())
+    result = mod('ovs_parser').normalize(rows, text, '', 'ovs-vswitchd (Open vSwitch) 3.3.0')
+    b = evaluate_bond(result['bonds'][0])
+    assert not b['fallback_active']
     assert b['counts']['eligible'] == 0
     assert b['local_forwarding_available'] == 0
 
@@ -230,3 +245,29 @@ def test_dpdk_without_kernel_device_keeps_ovs_identity():
     result = mod('ovs_parser').normalize(data)
     assert result['items'][0]['type'] == 'dpdk'
     assert 'lacp_current' not in result['items'][0]
+
+
+@pytest.mark.parametrize('maximum', [2, 3])
+def test_missing_expected_ovs_interfaces_count_toward_entity_limit(monkeypatch, maximum):
+    collector = mod('collectors.ovs')
+    data = mod('ovs_parser').normalize(database())
+    data.update(schema_version=1, complete=True, sources={
+        'ovsdb': {'success': True, 'observed_at': time.time(), 'observed_mono': time.monotonic()},
+        'runtime': {'success': False}})
+    class Response(io.BytesIO):
+        status = 200
+    class ReaderConnection:
+        def __init__(self, *args): pass
+        def request(self, *args): pass
+        def getresponse(self): return Response(json.dumps(data).encode())
+        def close(self): pass
+    monkeypatch.setattr(collector, 'UnixConnection', ReaderConnection)
+    config = validate({'collectors': {'network': {'max_interfaces': maximum}},
+        'network': {'expected_interfaces': [{'name': 'missing0', 'backend': 'ovs'}]}})
+    if maximum == 2:
+        with pytest.raises(ValueError, match='selected entity limit'):
+            collector.collect(config)
+    else:
+        result = collector.collect(config)
+        assert len(result.data['items']) == 3
+        assert next(i for i in result.data['items'] if i['name'] == 'missing0')['present'] == 0

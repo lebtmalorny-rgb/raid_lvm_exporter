@@ -1,6 +1,6 @@
 {
   "uid": "kolla-network-ports-bonds",
-  "title": "Kolla — Network ports and bonds",
+  "title": "Kolla \u2014 Network ports and bonds",
   "schemaVersion": 39,
   "version": 1,
   "editable": true,
@@ -112,7 +112,7 @@
     {
       "id": 1,
       "type": "row",
-      "title": "Overview — local diagnostics, not end-to-end reachability",
+      "title": "Overview \u2014 local diagnostics, not end-to-end reachability",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -177,7 +177,20 @@
             "fixedColor": "gray"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -207,7 +220,7 @@
     },
     {
       "id": 3,
-      "title": "Collection quality — 1 usable / 0 unavailable",
+      "title": "Collection quality \u2014 1 usable / 0 unavailable",
       "type": "table",
       "datasource": {
         "type": "prometheus",
@@ -225,7 +238,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -233,14 +259,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kolla_host_network_backend_usable{host=\"$host\",backend=~\"$backend\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "B",
-          "expr": "kolla_host_ovs_source_success{host=\"$host\"}",
+          "expr": "label_replace((kolla_host_network_backend_usable{host=\"$host\",backend=~\"$backend\"}), \"property\", \"backend_usable\", \"\", \"\") or label_replace((kolla_host_ovs_source_success{host=\"$host\"}), \"property\", \"ovs_source_success\", \"\", \"\")",
           "instant": true,
           "format": "table",
           "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
@@ -262,7 +281,7 @@
     },
     {
       "id": 4,
-      "title": "Observation age — not OVSDB producer update age",
+      "title": "Observation age \u2014 not OVSDB producer update age",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -289,7 +308,7 @@
           "expr": "kolla_host_collector_snapshot_age_seconds{host=\"$host\",collector=~\"network|ovs\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{collector}} age"
         }
       ]
     },
@@ -326,7 +345,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -423,7 +455,7 @@
           "expr": "kolla_host_network_interface_health_state{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{backend}} {{device}}"
         }
       ]
     },
@@ -447,7 +479,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -455,28 +500,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kolla_host_network_interface_admin_up{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "B",
-          "expr": "kolla_host_network_interface_carrier{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "C",
-          "expr": "kolla_host_network_interface_mtu{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "D",
-          "expr": "kolla_host_network_interface_speed_bits{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "expr": "label_replace((kolla_host_network_interface_admin_up{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}), \"property\", \"admin_up\", \"\", \"\") or label_replace((kolla_host_network_interface_carrier{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}), \"property\", \"carrier_up\", \"\", \"\") or label_replace((kolla_host_network_interface_mtu{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}), \"property\", \"mtu_bytes\", \"\", \"\") or label_replace((kolla_host_network_interface_speed_bits{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}), \"property\", \"speed_bits_per_second\", \"\", \"\")",
           "instant": true,
           "format": "table",
           "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
@@ -498,7 +522,7 @@
     },
     {
       "id": 9,
-      "title": "RX / TX — separate directions",
+      "title": "RX / TX \u2014 separate directions",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -525,14 +549,14 @@
           "expr": "kolla_host_net:rx_bits_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX {{backend}} {{device}}"
         },
         {
           "refId": "B",
           "expr": "kolla_host_net:tx_bits_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX {{backend}} {{device}}"
         }
       ]
     },
@@ -565,14 +589,14 @@
           "expr": "kolla_host_net:rx_utilization{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX {{backend}} {{device}}"
         },
         {
           "refId": "B",
           "expr": "kolla_host_net:tx_utilization{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX {{backend}} {{device}}"
         }
       ]
     },
@@ -605,34 +629,34 @@
           "expr": "kolla_host_net:linux_rx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX Linux {{device}}"
         },
         {
           "refId": "B",
           "expr": "kolla_host_net:linux_tx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX Linux {{device}}"
         },
         {
           "refId": "C",
           "expr": "kolla_host_net:ovs_rx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX OVS {{device}}"
         },
         {
           "refId": "D",
           "expr": "kolla_host_net:ovs_tx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX OVS {{device}}"
         }
       ]
     },
     {
       "id": 12,
-      "title": "Drops — legacy and detailed have different semantics",
+      "title": "Drops \u2014 legacy and detailed have different semantics",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -659,42 +683,42 @@
           "expr": "kolla_host_net:linux_rx_drops_legacy_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX Linux legacy {{device}}"
         },
         {
           "refId": "B",
           "expr": "kolla_host_net:linux_rx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX Linux detailed {{device}}"
         },
         {
           "refId": "C",
           "expr": "kolla_host_net:linux_tx_drops_legacy_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX Linux legacy {{device}}"
         },
         {
           "refId": "D",
           "expr": "kolla_host_net:linux_tx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX Linux detailed {{device}}"
         },
         {
           "refId": "E",
           "expr": "kolla_host_net:ovs_rx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "RX OVS {{device}}"
         },
         {
           "refId": "F",
           "expr": "kolla_host_net:ovs_tx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "TX OVS {{device}}"
         }
       ]
     },
@@ -718,7 +742,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -772,22 +809,22 @@
         {
           "refId": "A",
           "expr": "kolla_host_net:linux_rx_crc_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
-          "legendFormat": "crc_errors {{device}}"
+          "legendFormat": "CRC {{device}}"
         },
         {
           "refId": "B",
           "expr": "kolla_host_net:linux_rx_frame_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
-          "legendFormat": "frame_errors {{device}}"
+          "legendFormat": "frame {{device}}"
         },
         {
           "refId": "C",
           "expr": "kolla_host_net:linux_rx_fifo_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
-          "legendFormat": "fifo_errors {{device}}"
+          "legendFormat": "FIFO {{device}}"
         },
         {
           "refId": "D",
           "expr": "kolla_host_net:linux_rx_missed_errors_per_second{host=\"$host\",device=~\"$device\",role=~\"$role\"}",
-          "legendFormat": "missed_errors {{device}}"
+          "legendFormat": "missed {{device}}"
         }
       ]
     },
@@ -824,7 +861,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -881,7 +931,7 @@
           "expr": "kolla_host_bond_members{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{bond}} {{state}}"
         }
       ]
     },
@@ -905,7 +955,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -913,35 +976,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kolla_host_bond_member_selected{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "B",
-          "expr": "kolla_host_bond_ad_aggregator{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "C",
-          "expr": "kolla_host_bond_miimon{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "D",
-          "expr": "kolla_host_bond_arp_interval{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "E",
-          "expr": "kolla_host_bond_min_links{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "expr": "label_replace((kolla_host_bond_member_selected{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}), \"property\", \"member_selected\", \"\", \"\") or label_replace((kolla_host_bond_ad_aggregator{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}), \"property\", \"active_aggregator\", \"\", \"\") or label_replace((kolla_host_bond_miimon{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}), \"property\", \"miimon_ms\", \"\", \"\") or label_replace((kolla_host_bond_arp_interval{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}), \"property\", \"arp_interval_ms\", \"\", \"\") or label_replace((kolla_host_bond_min_links{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}), \"property\", \"min_links\", \"\", \"\")",
           "instant": true,
           "format": "table",
           "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
@@ -981,7 +1016,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -1024,7 +1072,7 @@
     },
     {
       "id": 20,
-      "title": "Bridge → Port → Interface",
+      "title": "Bridge \u2192 Port \u2192 Interface",
       "type": "table",
       "datasource": {
         "type": "prometheus",
@@ -1042,7 +1090,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -1090,7 +1151,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -1098,28 +1172,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kolla_host_bond_info{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",role=~\"$role\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "B",
-          "expr": "kolla_host_bond_member_enabled{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "C",
-          "expr": "kolla_host_bond_member_selected{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "D",
-          "expr": "kolla_host_bond_member_attached{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
+          "expr": "label_replace((kolla_host_bond_info{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",role=~\"$role\"}), \"property\", \"bond_info\", \"\", \"\") or label_replace((kolla_host_bond_member_enabled{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}), \"property\", \"member_enabled\", \"\", \"\") or label_replace((kolla_host_bond_member_selected{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}), \"property\", \"member_selected\", \"\", \"\") or label_replace((kolla_host_bond_member_attached{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}), \"property\", \"member_attached\", \"\", \"\")",
           "instant": true,
           "format": "table",
           "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
@@ -1159,7 +1212,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -1167,21 +1233,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "kolla_host_bond_lacp_fallback_active{host=\"$host\",backend=\"ovs\",bond=~\"$bond\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "B",
-          "expr": "kolla_host_bond_member_lacp_state{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
-          "instant": true,
-          "format": "table",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
-        },
-        {
-          "refId": "C",
-          "expr": "kolla_host_ovs_interface_lacp_current{host=\"$host\",interface=~\"$device\"}",
+          "expr": "label_replace((kolla_host_bond_lacp_fallback_active{host=\"$host\",backend=\"ovs\",bond=~\"$bond\"}), \"property\", \"fallback_active\", \"\", \"\") or label_replace((kolla_host_bond_member_lacp_state{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}), \"property\", \"lacp_flag\", \"\", \"\") or label_replace((kolla_host_ovs_interface_lacp_current{host=\"$host\",interface=~\"$device\"}), \"property\", \"lacp_current\", \"\", \"\")",
           "instant": true,
           "format": "table",
           "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
@@ -1283,7 +1335,7 @@
           "expr": "kolla_host_bond_health_state{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{backend}} {{bond}}"
         }
       ]
     },
@@ -1316,7 +1368,7 @@
           "expr": "kolla_host_net:carrier_changes{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{backend}} {{device}}"
         }
       ]
     },
@@ -1349,13 +1401,13 @@
           "expr": "changes(kolla_host_bond_member_selected{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\",device=~\"$device\"}[10m])",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{backend}} {{bond}} {{device}}"
         }
       ]
     },
     {
       "id": 27,
-      "title": "Policy checks — 1 satisfied / 0 violated",
+      "title": "Policy checks \u2014 1 satisfied / 0 violated",
       "type": "table",
       "datasource": {
         "type": "prometheus",
@@ -1373,7 +1425,20 @@
           "unit": "short",
           "noValue": "Unknown / unavailable"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byType",
+              "options": "string"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "\u2014"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "showHeader": true
@@ -1419,7 +1484,26 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Unknown / unavailable"
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
         },
         "overrides": []
       },
@@ -1435,7 +1519,7 @@
           "expr": "kolla_host_ovs_source_success{host=\"$host\"}",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{source}}"
         }
       ]
     },
@@ -1468,7 +1552,7 @@
           "expr": "resets(kolla_host_bond_link_failures_total{host=\"$host\",bond=~\"$bond\",device=~\"$device\"}[10m])",
           "instant": false,
           "format": "time_series",
-          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+          "legendFormat": "{{backend}} {{bond}} {{device}}"
         }
       ]
     }
