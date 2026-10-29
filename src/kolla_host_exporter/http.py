@@ -136,13 +136,41 @@ def make_server(config, store, port=None):
                 raise
 
         def process_request_thread(self, request, address):
+            # Socket timeouts alone reset after each read. An absolute deadline
+            # also bounds clients that trickle headers or TLS records forever.
+            active_socket = [request]
+            deadline_lock = threading.Lock()
+            expired = threading.Event()
+
+            def expire():
+                with deadline_lock:
+                    expired.set()
+                    current = active_socket[0]
+                    try:
+                        current.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+                    current.close()
+
+            deadline = threading.Timer(http["request_timeout"], expire)
+            deadline.daemon = True
+            deadline.start()
             try:
                 if context:
-                    request = context.wrap_socket(request, server_side=True)
+                    # Publish the SSLSocket before starting the blocking
+                    # handshake: wrapping detaches the original socket fd.
+                    with deadline_lock:
+                        if expired.is_set():
+                            return
+                        request = context.wrap_socket(request, server_side=True,
+                                                      do_handshake_on_connect=False)
+                        active_socket[0] = request
+                    request.do_handshake()
                 super().process_request_thread(request, address)
             except (OSError, ssl.SSLError):
                 request.close()
             finally:
+                deadline.cancel()
                 self.capacity.release()
 
         def handle_error(self, request, client_address):

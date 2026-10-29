@@ -1,0 +1,4 @@
+# Optional profile for systemd Linux hosts with a system bus at this path.
+# Merge flags and any existing NODE-SPECIFIC extra volumes; shared extras are retained.
+prometheus_node_exporter_cmdline_extras: "--collector.systemd --collector.fibrechannel"
+prometheus_node_exporter_extra_volumes: "{{ prometheus_extra_volumes + ['/run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro'] }}"

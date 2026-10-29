@@ -132,3 +132,34 @@ def test_acceptance_refuses_to_send_tokens_over_remote_plaintext(tmp_path):
     assert result.returncode != 0
     assert 'TLS' in result.stderr
     assert 'private-example' not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("tls", [False, True])
+def test_absolute_request_deadline_releases_worker_for_trickled_headers(service, tmp_path, tls):
+    import time
+    options = {"workers": 1, "request_timeout": 0.3}
+    context = None
+    if tls:
+        key, cert = tmp_path / "slow.key", tmp_path / "slow.crt"
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                        "-subj", "/CN=localhost", "-addext", "subjectAltName=IP:127.0.0.1",
+                        "-keyout", str(key), "-out", str(cert)], check=True, capture_output=True)
+        options.update(tls_cert=str(cert), tls_key=str(key))
+        context = ssl.create_default_context(cafile=str(cert))
+    base, _ = service({"http": options})
+    port = int(base.rsplit(":", 1)[1])
+    connection = socket.create_connection(("127.0.0.1", port), timeout=2)
+    if tls:
+        connection = context.wrap_socket(connection, server_hostname="127.0.0.1")
+    try:
+        connection.sendall(b"GET /metrics HTTP/1.1\r\nX-Slow: ")
+        for _ in range(12):
+            time.sleep(0.05)  # Remains below the inactivity timeout.
+            try:
+                connection.sendall(b"a")
+            except OSError:
+                break
+        assert get(base + "/healthz", context=context)[0] == 200
+        assert get(base + "/metrics", context=context)[0] == 200
+    finally:
+        connection.close()

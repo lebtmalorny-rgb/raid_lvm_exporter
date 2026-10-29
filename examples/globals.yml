@@ -12,6 +12,7 @@ enable_prometheus_host_exporter: true
 prometheus_host_exporter_tag: "2025.1-host-exporter-0.1.0"
 # Build/publish the native Kolla haproxy image with the same deployment tag first.
 prometheus_host_exporter_runtime_proxy_enabled: true
-# Optional systemd/FC are node-exporter collectors, not new daemons.
+# Optional FC is a node-exporter collector, not a new daemon.
 # Merge with any existing extras rather than replacing them unknowingly.
-prometheus_node_exporter_cmdline_extras: "--collector.systemd --collector.fibrechannel"
+prometheus_node_exporter_cmdline_extras: "--collector.fibrechannel"
+# For systemd, also merge examples/node-systemd.yml (requires host D-Bus access).

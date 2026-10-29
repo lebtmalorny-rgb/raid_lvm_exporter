@@ -51,3 +51,15 @@ def test_optional_sources_file_sd_has_no_placeholder_targets():
     assert json.loads((ROOT / "monitoring/profiles/optional-targets.json").read_text()) == []
     checked = subprocess.run([str(PROMTOOL), "check", "config", "--syntax-only", str(profile)], capture_output=True, text=True)
     assert checked.returncode == 0, checked.stdout + checked.stderr
+
+
+def test_systemd_profile_supplies_bus_socket_and_preserves_shared_volumes():
+    from jinja2.nativetypes import NativeEnvironment
+    profile = ROOT / "examples/node-systemd.yml"
+    assert profile.exists(), "systemd flag alone cannot reach the host bus"
+    config = yaml.safe_load(profile.read_text())
+    assert "--collector.systemd" in config["prometheus_node_exporter_cmdline_extras"]
+    volumes = NativeEnvironment().from_string(config["prometheus_node_exporter_extra_volumes"]).render(
+        prometheus_extra_volumes=["/operator/extra:/extra:ro"])
+    assert "/operator/extra:/extra:ro" in volumes
+    assert "/run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro" in volumes

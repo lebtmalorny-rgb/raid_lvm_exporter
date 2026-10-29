@@ -64,6 +64,16 @@ Alertmanager notification routing настраивается существую�
 Пустые optional targets не дают ложных нулей. Настройка источников описана
 в [profile README](../monitoring/profiles/README.md).
 
+Systemd — отдельный opt-in profile `examples/node-systemd.yml`. Он добавляет
+host `/run/dbus/system_bus_socket` по тому же пути в Node exporter; одного
+`--path.rootfs=/host` для D-Bus недостаточно. Сохраните существующие node-specific
+extra volumes и flags при объединении. Общие `prometheus_extra_volumes` профиль
+сохраняет. На host должен работать system bus, доступный для UID пользователя
+`prometheus` из образа; host D-Bus policy должна разрешать чтение systemd units.
+`:ro` socket mount не запрещает D-Bus методы: права определяет bus policy.
+Приёмка — `node_scrape_collector_success{collector="systemd"} == 1` и реальные
+`node_systemd_unit_state` нужных units. Без этого systemd-панель не считается принятой.
+
 ## TLS и защищённый inventory
 
 По умолчанию inventory выключен; metrics доступны в monitoring/API сети.

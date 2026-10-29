@@ -46,6 +46,9 @@ docker inspect --format '{{.Config.User}} {{.HostConfig.Privileged}} {{.HostConf
 5. Импортируйте/provision dashboard, выберите datasource и compute. Проверьте
    живые панели, несовпадающие inventory/Nova/OS names и IPv6. Отсутствующие
    optional devices должны давать No data, а не «здоровый ноль».
+   Для systemd profile отдельно проверьте
+   `node_scrape_collector_success{collector="systemd"} == 1` и сопоставьте unit
+   state с `systemctl show <unit> --property=ActiveState` на host.
 6. На тестовом узле имитируйте недоступный optional source; убедитесь, что другие
    collectors и HTTP живы, появляются failed/stale, прежний snapshot не считается
    новым. После восстановления данные должны обновиться. Эта проверка требует
@@ -57,7 +60,8 @@ docker inspect --format '{{.Config.User}} {{.HostConfig.Privileged}} {{.HostConf
    exporter, latency и объём `/metrics`, inventory pagination и cardinality.
 
 Default limits: 10 000 records; source file 16 MiB; результат worker 8 MiB;
-HTTP response 4 MiB; страница 500 records; 16 HTTP workers; request timeout 5 s.
+HTTP response 4 MiB; страница 500 records; 16 HTTP workers; абсолютный request
+deadline 5 s, включая TLS handshake и чтение headers.
 Предел snapshot применяется к каждому collector вместе с его state. Данные
 больше лимита дают ошибку/partial, а не молчаливое подтверждение полного inventory.
 Для 413 запросите `?section=packages&offset=0&limit=100`; передавайте snapshot_id
