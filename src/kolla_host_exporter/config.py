@@ -20,7 +20,12 @@ DEFAULTS = {
     "limits": {"max_records": 10000, "max_file_bytes": 16777216,
                "max_snapshot_bytes": 8388608, "max_response_bytes": 4194304,
                "max_page_size": 500},
+    "network": {"interfaces": [], "expected_interfaces": [], "expected_bonds": []},
     "collectors": {
+        "network": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
+                    "max_interfaces": 256, "max_bonds": 64},
+        "ovs": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
+                "socket": "/run/host-network-reader/api.sock", "max_rows": 4096},
         "system": {"enabled": True, "required": True, "interval": 300, "timeout": 5},
         "hardware": {"enabled": True, "required": False, "interval": 300, "timeout": 5},
         "packages": {"enabled": True, "required": False, "interval": 300, "timeout": 30,
@@ -113,6 +118,8 @@ def validate(data):
             raise ValueError("runtime URL must be a plain HTTP(S) origin")
     elif not isinstance(runtime["socket"], str) or not Path(runtime["socket"]).is_absolute():
         raise ValueError("runtime socket must be absolute")
+    from .network_config import validate_network
+    validate_network(c)
     return c
 
 
