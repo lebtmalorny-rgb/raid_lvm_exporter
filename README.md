@@ -15,6 +15,10 @@
 4. [Приёмка и диагностика](docs/acceptance.md).
 5. [Что действительно проверено](docs/validation.md).
 
+Следующее расширение: [исследование сетевых портов и Linux/OVS bond](docs/network-diagnostics-research.md)
+и [проект collectors, reader и dashboards](docs/superpowers/specs/2026-10-29-network-diagnostics-design.md).
+Это проект; в release 0.1.0 сетевые collectors ещё не добавлены.
+
 Начало работы на build/deploy машине с Python 3.10–3.12, Git и Docker:
 
 ```sh
