@@ -1,0 +1,1442 @@
+{
+  "uid": "kolla-network-ports-bonds",
+  "title": "Kolla — Network ports and bonds",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "kolla",
+    "network"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "15s",
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus"
+      },
+      {
+        "name": "host",
+        "label": "Hypervisor",
+        "type": "query",
+        "query": "label_values(kolla_host_exporter_build_info, host)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 1
+      },
+      {
+        "name": "backend",
+        "type": "custom",
+        "query": "linux,ovs",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "role",
+        "type": "query",
+        "query": "label_values(kolla_host_network_interface_info{host=\"$host\"}, role)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "bond",
+        "type": "query",
+        "query": "label_values(kolla_host_bond_health_state{host=\"$host\",backend=~\"$backend\"}, bond)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "device",
+        "type": "query",
+        "query": "label_values(kolla_host_network_interface_health_state{host=\"$host\",backend=~\"$backend\"}, device)",
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "node_target",
+        "type": "query",
+        "query": "label_values(kolla_host_target_info{host=\"$host\",source=\"node\"}, target)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "$datasource"
+        },
+        "refresh": 2,
+        "hide": 2
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "Overview — local diagnostics, not end-to-end reachability",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "title": "Bond states",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "0 down, 1 degraded, 2 local path ready, 3 unknown, 4 maintenance. Standby without traffic is normal.",
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Degraded",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Local path ready",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "Maintenance",
+                  "color": "blue"
+                },
+                "5": {
+                  "text": "Not applicable",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_health_state{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Collection quality — 1 usable / 0 unavailable",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_network_backend_usable{host=\"$host\",backend=~\"$backend\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_ovs_source_success{host=\"$host\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Observation age — not OVSDB producer update age",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 17,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_collector_snapshot_age_seconds{host=\"$host\",collector=~\"network|ovs\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "row",
+      "title": "Physical and selected ports",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 6,
+      "title": "Interface inventory",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_network_interface_info{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Interface local state",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Degraded",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Local path ready",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "Maintenance",
+                  "color": "blue"
+                },
+                "5": {
+                  "text": "Not applicable",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "auto",
+        "spanNulls": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_network_interface_health_state{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Admin / carrier / MTU / negotiated speed",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_network_interface_admin_up{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_network_interface_carrier{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_network_interface_mtu{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_network_interface_speed_bits{host=\"$host\",backend=~\"$backend\",device=~\"$device\"} and on(host,backend,device) kolla_host_network_interface_info{host=\"$host\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "RX / TX — separate directions",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "Do not sum bonds and members. A single LACP flow does not use the sum of member bandwidths.",
+      "gridPos": {
+        "x": 0,
+        "y": 50,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bps",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:rx_bits_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_net:tx_bits_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "RX / TX utilization",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:rx_utilization{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_net:tx_utilization{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Errors per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:linux_rx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_net:linux_tx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_net:ovs_rx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_net:ovs_tx_errors_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Drops — legacy and detailed have different semantics",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "Legacy receive_drop includes missed errors. Detailed dropped does not; do not merge these counters.",
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "pps",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:linux_rx_drops_legacy_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_net:linux_rx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_net:linux_tx_drops_legacy_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_net:linux_tx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "E",
+          "expr": "kolla_host_net:ovs_rx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "F",
+          "expr": "kolla_host_net:ovs_tx_drops_detailed_per_second{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "NIC driver / firmware / bus identity",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "Optional Node ethtool collector. Driver-specific stats and DOM/FEC depend on actual device support.",
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_ethtool_info{instance=\"$node_target\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Linux bonds",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 90,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 15,
+      "title": "Mode and role",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 91,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_info{host=\"$host\",backend=\"linux\",bond=~\"$bond\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Expected / configured / link-up / eligible",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 99,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_members{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Selected member / aggregator and timers",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 107,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_member_selected{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_bond_ad_aggregator{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_bond_miimon{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_bond_arp_interval{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "E",
+          "expr": "kolla_host_bond_min_links{host=\"$host\",backend=\"linux\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Actor / partner LACP flags",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 115,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_member_lacp_state{host=\"$host\",backend=\"linux\",bond=~\"$bond\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "row",
+      "title": "OVS bonds",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 123,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 20,
+      "title": "Bridge → Port → Interface",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 124,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_ovs_interface_info{host=\"$host\",port=~\"$bond\",interface=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "OVS mode and member runtime states",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 132,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_info{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",role=~\"$role\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_bond_member_enabled{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_bond_member_selected{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "D",
+          "expr": "kolla_host_bond_member_attached{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "OVS LACP / fallback",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "LACP current alone is not forwarding readiness. Observed fallback may forward while LACP is degraded.",
+      "gridPos": {
+        "x": 0,
+        "y": 140,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_lacp_fallback_active{host=\"$host\",backend=\"ovs\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "B",
+          "expr": "kolla_host_bond_member_lacp_state{host=\"$host\",backend=\"ovs\",bond=~\"$bond\",device=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        },
+        {
+          "refId": "C",
+          "expr": "kolla_host_ovs_interface_lacp_current{host=\"$host\",interface=~\"$device\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "row",
+      "title": "Timeline and policy",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 148,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 24,
+      "title": "Bond local state timeline",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 149,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Degraded",
+                  "color": "orange"
+                },
+                "2": {
+                  "text": "Local path ready",
+                  "color": "green"
+                },
+                "3": {
+                  "text": "Unknown",
+                  "color": "gray"
+                },
+                "4": {
+                  "text": "Maintenance",
+                  "color": "blue"
+                },
+                "5": {
+                  "text": "Not applicable",
+                  "color": "gray"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "auto",
+        "spanNulls": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_health_state{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Carrier changes over ten minutes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 157,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_net:carrier_changes{host=\"$host\",backend=~\"$backend\",device=~\"$device\",role=~\"$role\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Observed selected-member changes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "Polling can miss intermediate transitions. This is not a complete event log.",
+      "gridPos": {
+        "x": 0,
+        "y": 165,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "changes(kolla_host_bond_member_selected{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\",device=~\"$device\"}[10m])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Policy checks — 1 satisfied / 0 violated",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 173,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_policy_satisfied{host=\"$host\",backend=~\"$backend\",bond=~\"$bond\"}",
+          "instant": true,
+          "format": "table",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Source availability timeline",
+      "type": "state-timeline",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 181,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "showValue": "auto",
+        "spanNulls": false
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_ovs_source_success{host=\"$host\"}",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Counter resets observed",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "description": "",
+      "gridPos": {
+        "x": 0,
+        "y": 189,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "resets(kolla_host_bond_link_failures_total{host=\"$host\",bond=~\"$bond\",device=~\"$device\"}[10m])",
+          "instant": false,
+          "format": "time_series",
+          "legendFormat": "{{backend}} {{bond}} {{device}} {{interface}} {{state}} {{side}} {{flag}} {{source}} {{check}}"
+        }
+      ]
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Host overview",
+      "type": "link",
+      "url": "/d/kolla-host-overview?var-host=$host&var-datasource=$datasource",
+      "includeVars": false
+    }
+  ]
+}

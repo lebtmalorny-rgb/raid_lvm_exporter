@@ -1,0 +1,216 @@
+groups:
+- name: kolla-host-network
+  interval: 15s
+  rules:
+  - record: kolla_host_net:node_target
+    expr: max by(host, instance) (label_replace(kolla_host_target_info{source="node"},
+      "instance", "$1", "target", "(.+)"))
+  - record: kolla_host_net:source_usable
+    expr: max by(host, backend) ((kolla_host_network_backend_usable * on(job,instance)
+      group_left() up) or (kolla_host_network_backend_usable * 0))
+  - record: kolla_host_net:discovery_usable
+    expr: max by(host, backend) ((kolla_host_network_discovery_usable * on(job,instance)
+      group_left() up) or (kolla_host_network_discovery_usable * 0))
+  - record: kolla_host_net:node_usable
+    expr: min by(host) ((up{job="node"} * on(instance) group_left(host) kolla_host_net:node_target)
+      * on(host) group_left() (min by(host) (node_scrape_collector_success{collector="netdev"}
+      * on(instance) group_left(host) kolla_host_net:node_target)))
+  - record: kolla_host_net:rate_ready
+    expr: (kolla_host_net:source_usable == 1) and on(host,backend) (min_over_time(kolla_host_net:source_usable[5m])
+      == 1) and on(host,backend) (count_over_time(kolla_host_net:source_usable[5m])
+      >= 20)
+  - record: kolla_host_net:node_rate_ready
+    expr: (kolla_host_net:node_usable == 1) and on(host) (min_over_time(kolla_host_net:node_usable[5m])
+      == 1) and on(host) (count_over_time(kolla_host_net:node_usable[5m]) >= 20)
+  - record: kolla_host_net:linux_rx_bits_per_second
+    expr: ((sum by(host,device) ((8 * rate(node_network_receive_bytes_total[5m]))
+      * on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_packets_per_second
+    expr: ((sum by(host,device) ((rate(node_network_receive_packets_total[5m])) *
+      on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_errors_per_second
+    expr: ((sum by(host,device) (((rate(node_network_receive_errs_total[5m]) or rate(node_network_receive_errors_total[5m])))
+      * on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_drops_legacy_per_second
+    expr: ((sum by(host,device) ((rate(node_network_receive_drop_total[5m])) * on(instance)
+      group_left(host) kolla_host_net:node_target)) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="linux"}) and on(host,backend) kolla_host_net:rate_ready
+      and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_rx_drops_detailed_per_second
+    expr: ((sum by(host,device) ((rate(node_network_receive_dropped_total[5m])) *
+      on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:ovs_rx_bits_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (8 * rate(kolla_host_ovs_interface_receive_bytes_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_rx_packets_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_receive_packets_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_rx_errors_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_receive_errors_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_rx_drops_detailed_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_receive_dropped_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:rx_bits_per_second
+    expr: kolla_host_net:linux_rx_bits_per_second or kolla_host_net:ovs_rx_bits_per_second
+  - record: kolla_host_net:rx_utilization
+    expr: kolla_host_net:rx_bits_per_second / on(host,backend,device) group_left()
+      (max by(host,backend,device) (kolla_host_network_interface_speed_bits) > 0)
+  - record: kolla_host_net:linux_tx_bits_per_second
+    expr: ((sum by(host,device) ((8 * rate(node_network_transmit_bytes_total[5m]))
+      * on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_tx_packets_per_second
+    expr: ((sum by(host,device) ((rate(node_network_transmit_packets_total[5m])) *
+      on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_tx_errors_per_second
+    expr: ((sum by(host,device) (((rate(node_network_transmit_errs_total[5m]) or rate(node_network_transmit_errors_total[5m])))
+      * on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_tx_drops_legacy_per_second
+    expr: ((sum by(host,device) ((rate(node_network_transmit_drop_total[5m])) * on(instance)
+      group_left(host) kolla_host_net:node_target)) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="linux"}) and on(host,backend) kolla_host_net:rate_ready
+      and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:linux_tx_drops_detailed_per_second
+    expr: ((sum by(host,device) ((rate(node_network_transmit_dropped_total[5m])) *
+      on(instance) group_left(host) kolla_host_net:node_target)) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"})
+      and on(host,backend) kolla_host_net:rate_ready and on(host) kolla_host_net:node_rate_ready
+  - record: kolla_host_net:ovs_tx_bits_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (8 * rate(kolla_host_ovs_interface_transmit_bytes_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_tx_packets_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_transmit_packets_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_tx_errors_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_transmit_errors_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:ovs_tx_drops_detailed_per_second
+    expr: (sum by(host,device) (label_replace(sum by(host,interface) (rate(kolla_host_ovs_interface_transmit_dropped_total[5m])),
+      "device", "$1", "interface", "(.+)")) * on(host,device) group_left(backend,role)
+      kolla_host_network_interface_info{backend="ovs"}) and on(host,backend) kolla_host_net:rate_ready
+  - record: kolla_host_net:tx_bits_per_second
+    expr: kolla_host_net:linux_tx_bits_per_second or kolla_host_net:ovs_tx_bits_per_second
+  - record: kolla_host_net:tx_utilization
+    expr: kolla_host_net:tx_bits_per_second / on(host,backend,device) group_left()
+      (max by(host,backend,device) (kolla_host_network_interface_speed_bits) > 0)
+  - record: kolla_host_net:carrier_changes
+    expr: sum by(host,device) (increase(node_network_carrier_changes_total[10m]) *
+      on(instance) group_left(host) kolla_host_net:node_target) * on(host,device)
+      group_left(backend,role) kolla_host_network_interface_info{backend="linux"}
+  - alert: KollaNetworkExpectedPortMissing
+    expr: (kolla_host_network_interface_present == 0) and on(host,backend) (kolla_host_net:discovery_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Expected network interface is missing
+  - alert: KollaNetworkExpectedBondMissing
+    expr: (kolla_host_bond_present == 0) and on(host,backend) (kolla_host_net:discovery_usable
+      == 1) and on(host,backend,bond) (kolla_host_bond_maintenance == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Expected bond is missing or no longer a bond
+  - alert: KollaNetworkPortDown
+    expr: (kolla_host_network_interface_carrier == 0) and on(host,backend,device)
+      (kolla_host_network_interface_expected_up == 1) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Expected uplink carrier is down
+  - alert: KollaBondLocalForwardingUnavailable
+    expr: (kolla_host_bond_local_forwarding_available == 0) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,bond) (kolla_host_bond_maintenance == 0)
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: Bond has no usable local forwarding path
+  - alert: KollaBondPolicyDegraded
+    expr: (kolla_host_bond_policy_satisfied == 0) and on(host,backend,bond) (kolla_host_bond_local_forwarding_available
+      == 1) and on(host,backend) (kolla_host_net:source_usable == 1) and on(host,backend,bond)
+      (kolla_host_bond_maintenance == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Bond forwards locally but violates configured policy
+  - alert: KollaBondLACPParticipationFast
+    expr: (kolla_host_bond_member_lacp_ok == 0) and on(host,backend,bond,device) (kolla_host_bond_member_lacp_fast
+      == 1) and on(host,backend) (kolla_host_net:source_usable == 1) and on(host,backend,bond)
+      (kolla_host_bond_maintenance == 0)
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: Bond member LACP participation is not ready
+  - alert: KollaBondLACPParticipationSlow
+    expr: (kolla_host_bond_member_lacp_ok == 0) and on(host,backend,bond,device) (kolla_host_bond_member_lacp_fast
+      == 0) and on(host,backend) (kolla_host_net:source_usable == 1) and on(host,backend,bond)
+      (kolla_host_bond_maintenance == 0)
+    for: 180s
+    labels:
+      severity: warning
+    annotations:
+      summary: Bond member LACP participation is not ready
+  - alert: KollaNetworkCarrierFlapping
+    expr: (kolla_host_net:carrier_changes >= 4) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 0s
+    labels:
+      severity: warning
+    annotations:
+      summary: Interface carrier changed at least four times in ten minutes
+  - alert: KollaNetworkRXUtilizationHigh
+    expr: (kolla_host_net:rx_utilization > 0.9) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: RX utilization exceeds 90 percent
+  - alert: KollaNetworkTXUtilizationHigh
+    expr: (kolla_host_net:tx_utilization > 0.9) and on(host,backend) (kolla_host_net:source_usable
+      == 1) and on(host,backend,device) (kolla_host_network_interface_maintenance
+      == 0)
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: TX utilization exceeds 90 percent
+  - alert: KollaOVSSourceUnavailable
+    expr: kolla_host_ovs_source_success == 0
+    for: 60s
+    labels:
+      severity: warning
+    annotations:
+      summary: OVS database or runtime diagnostics unavailable

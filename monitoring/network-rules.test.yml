@@ -1,0 +1,100 @@
+rule_files:
+- network.rules.yml
+evaluation_interval: 15s
+tests:
+- name: IPv6 mapping and full duplex separate directions; fallback warning not down
+  interval: 15s
+  input_series:
+  - series: up{job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: up{job="node",instance="[2001:db8::10]:9100"}
+    values: 1+0x45
+  - series: node_scrape_collector_success{job="node",instance="[2001:db8::10]:9100",collector="netdev"}
+    values: 1+0x45
+  - series: kolla_host_target_info{host="a",source="node",target="[2001:db8::10]:9100",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_backend_usable{host="a",backend="linux",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_discovery_usable{host="a",backend="linux",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_backend_usable{host="a",backend="ovs",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_discovery_usable{host="a",backend="ovs",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_interface_info{host="a",backend="linux",device="eno1",role="provider"}
+    values: 1+0x45
+  - series: kolla_host_network_interface_speed_bits{host="a",backend="linux",device="eno1"}
+    values: 1000+0x45
+  - series: node_network_receive_bytes_total{instance="[2001:db8::10]:9100",device="eno1"}
+    values: 0+1500x45
+  - series: node_network_transmit_bytes_total{instance="[2001:db8::10]:9100",device="eno1"}
+    values: 0+375x45
+  - series: kolla_host_bond_local_forwarding_available{host="a",backend="ovs",bond="uplink"}
+    values: 1+0x45
+  - series: kolla_host_bond_maintenance{host="a",backend="ovs",bond="uplink"}
+    values: 0+0x45
+  - series: kolla_host_bond_policy_satisfied{host="a",backend="ovs",bond="uplink",check="lacp_fallback"}
+    values: 0+0x45
+  promql_expr_test:
+  - eval_time: 6m
+    expr: round(100 * kolla_host_net:rx_utilization)
+    exp_samples:
+    - labels: '{host="a",backend="linux",device="eno1",role="provider"}'
+      value: 80
+  - eval_time: 6m
+    expr: round(100 * kolla_host_net:tx_utilization)
+    exp_samples:
+    - labels: '{host="a",backend="linux",device="eno1",role="provider"}'
+      value: 20
+  alert_rule_test:
+  - eval_time: 6m
+    alertname: KollaBondLocalForwardingUnavailable
+    exp_alerts: []
+  - eval_time: 6m
+    alertname: KollaBondPolicyDegraded
+    exp_alerts:
+    - exp_labels:
+        host: a
+        backend: ovs
+        bond: uplink
+        check: lacp_fallback
+        severity: warning
+      exp_annotations:
+        summary: Bond forwards locally but violates configured policy
+- name: source failure blocks rate throughout recovery window
+  interval: 15s
+  input_series:
+  - series: up{job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: up{job="node",instance="[2001:db8::10]:9100"}
+    values: 1+0x45
+  - series: node_scrape_collector_success{job="node",instance="[2001:db8::10]:9100",collector="netdev"}
+    values: 1+0x45
+  - series: kolla_host_target_info{host="a",source="node",target="[2001:db8::10]:9100",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_backend_usable{host="a",backend="linux",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x20 0 1+0x23
+  - series: kolla_host_network_discovery_usable{host="a",backend="linux",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_backend_usable{host="a",backend="ovs",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x20 0 1+0x23
+  - series: kolla_host_network_discovery_usable{host="a",backend="ovs",job="host-exporter-a",instance="[2001:db8::10]:9188"}
+    values: 1+0x45
+  - series: kolla_host_network_interface_info{host="a",backend="linux",device="eno1",role="provider"}
+    values: 1+0x45
+  - series: kolla_host_network_interface_speed_bits{host="a",backend="linux",device="eno1"}
+    values: 1000+0x45
+  - series: node_network_receive_bytes_total{instance="[2001:db8::10]:9100",device="eno1"}
+    values: 0+1500x45
+  - series: node_network_transmit_bytes_total{instance="[2001:db8::10]:9100",device="eno1"}
+    values: 0+375x45
+  - series: kolla_host_bond_local_forwarding_available{host="a",backend="ovs",bond="uplink"}
+    values: 1+0x45
+  - series: kolla_host_bond_maintenance{host="a",backend="ovs",bond="uplink"}
+    values: 0+0x45
+  - series: kolla_host_bond_policy_satisfied{host="a",backend="ovs",bond="uplink",check="lacp_fallback"}
+    values: 0+0x45
+  promql_expr_test:
+  - eval_time: 6m
+    expr: kolla_host_net:rx_bits_per_second
+    exp_samples: []

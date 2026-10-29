@@ -71,6 +71,9 @@ def render(config, snapshot):
                     ("sys_vendor", "product_name", "bios_vendor", "bios_version")], 1)],
                     ["vendor", "product", "bios_vendor", "bios_version"])
 
+    from .network_metrics import emit_network_metrics
+    emit_network_metrics(metric, config, entries, snapshot['generated_at'])
+
     class SnapshotCollector:
         def collect(self):
             return iter(metrics)

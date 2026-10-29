@@ -531,7 +531,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(node_network_receive_errs_total{instance=\"$node_target\"}[$__rate_interval]) + rate(node_network_transmit_errs_total{instance=\"$node_target\"}[$__rate_interval])",
+          "expr": "rate(node_network_receive_errs_total{instance=\"$node_target\"}[$__rate_interval]) or rate(node_network_receive_errors_total{instance=\"$node_target\"}[$__rate_interval])",
           "instant": false,
           "format": "time_series",
           "legendFormat": "{{domain}}{{group}}{{device}}{{collector}}{{name}}{{fc_host}}"
@@ -1641,9 +1641,46 @@
           "legendFormat": "{{domain}} {{device}} {{target_device}} {{source}}"
         }
       ]
+    },
+    {
+      "id": 50,
+      "title": "Network bond state — open Network ports and bonds for details",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 200,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_bond_health_state{host=\"$host\"}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
     }
   ],
   "annotations": {
     "list": []
-  }
+  },
+  "links": [
+    {
+      "title": "Network ports and bonds",
+      "type": "link",
+      "url": "/d/kolla-network-ports-bonds?var-host=$host&var-datasource=$datasource",
+      "includeVars": false
+    }
+  ]
 }

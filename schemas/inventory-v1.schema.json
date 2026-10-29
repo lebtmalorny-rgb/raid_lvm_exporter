@@ -2,29 +2,231 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Kolla host exporter inventory v1",
   "type": "object",
-  "required": ["schema_version", "snapshot_id", "generated_at", "collectors"],
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "generated_at",
+    "collectors"
+  ],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"const": 1},
-    "snapshot_id": {"type": "string"},
-    "generated_at": {"type": "number"},
+    "schema_version": {
+      "const": 1
+    },
+    "snapshot_id": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "number"
+    },
     "collectors": {
       "type": "object",
       "additionalProperties": {
-        "type": "object",
-        "required": ["enabled", "required", "supported", "status", "last_success", "stale", "data"],
-        "properties": {
-          "enabled": {"type": "boolean"},
-          "required": {"type": "boolean"},
-          "supported": {"type": "boolean"},
-          "status": {"enum": ["pending", "disabled", "success", "partial", "error"]},
-          "last_success": {"type": "number", "minimum": 0},
-          "stale": {"type": "boolean"},
-          "age_seconds": {"type": ["number", "null"]},
-          "error": {"type": ["string", "null"]},
-          "data": {"type": "object"}
+        "$ref": "#/$defs/entry"
+      },
+      "properties": {
+        "network": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/entry"
+            },
+            {
+              "properties": {
+                "data": {
+                  "$ref": "#/$defs/networkData"
+                }
+              }
+            }
+          ]
+        },
+        "ovs": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/entry"
+            },
+            {
+              "properties": {
+                "data": {
+                  "$ref": "#/$defs/networkData"
+                }
+              }
+            }
+          ]
         }
       }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "required",
+        "supported",
+        "status",
+        "last_success",
+        "stale",
+        "data"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "supported": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "disabled",
+            "success",
+            "partial",
+            "error"
+          ]
+        },
+        "last_success": {
+          "type": "number",
+          "minimum": 0
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "age_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      }
+    },
+    "networkItem": {
+      "type": "object",
+      "required": [
+        "name",
+        "backend",
+        "present"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "backend": {
+          "enum": [
+            "linux",
+            "ovs"
+          ]
+        },
+        "present": {
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "availability": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "available",
+              "missing",
+              "denied",
+              "invalid",
+              "not_applicable",
+              "unavailable"
+            ]
+          }
+        }
+      }
+    },
+    "networkData": {
+      "anyOf": [
+        {
+          "type": "object",
+          "maxProperties": 0
+        },
+        {
+          "type": "object",
+          "required": [
+            "items",
+            "bonds",
+            "complete"
+          ],
+          "properties": {
+            "items": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/networkItem"
+              }
+            },
+            "bonds": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "backend",
+                  "members"
+                ]
+              }
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "sources": {
+              "type": "object",
+              "properties": {
+                "ovsdb": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "observed_at": {
+                      "type": "number"
+                    },
+                    "observed_mono": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "runtime": {
+                  "type": "object",
+                  "required": [
+                    "success"
+                  ],
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "observed_at": {
+                      "type": "number"
+                    },
+                    "observed_mono": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
