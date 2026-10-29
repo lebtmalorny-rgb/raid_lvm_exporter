@@ -43,15 +43,18 @@ def evaluate_bond(bond, expected=None):
                 True if ready is True and m.get('enabled') is True else None)
         needs_lacp = mode == '802.3ad' or (b.get('lacp_enabled') and not b.get('fallback_active'))
         if needs_lacp:
-            if m.get('selected') is False:
+            selected = m.get('attached') if b['backend'] == 'ovs' else m.get('selected')
+            if selected is False:
                 ready = False
-            elif m.get('selected') is None:
+            elif selected is None:
                 ready = None
             else:
                 lacp = lacp_ready(m)
                 if lacp is not None:
                     m['lacp_ok'] = lacp
                 ready = False if ready is False or lacp is False else (True if ready is True and lacp is True else None)
+            if b['backend'] == 'ovs' and b.get('lacp_status') == 'configured':
+                ready = False
         if not supported or b.get('runtime_complete') is False:
             ready = None
         if ready is not None:

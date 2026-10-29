@@ -12,6 +12,7 @@ license = {text = "Apache-2.0"}
 
 [project.scripts]
 kolla-host-exporter = "kolla_host_exporter.cli:main"
+kolla-host-network-reader = "kolla_host_exporter.network_reader:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

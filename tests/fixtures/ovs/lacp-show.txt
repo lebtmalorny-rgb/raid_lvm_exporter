@@ -1,0 +1,44 @@
+---- uplink ----
+  status: active negotiated
+  sys_id: 02:00:00:00:00:01
+  sys_priority: 65534
+  aggregation key: 1
+  lacp_time: fast
+
+member: eno1: current attached
+  port_id: 1
+  port_priority: 65535
+  may_enable: true
+
+  actor sys_id: 02:00:00:00:00:01
+  actor sys_priority: 65534
+  actor port_id: 1
+  actor port_priority: 65535
+  actor key: 1
+  actor state: activity timeout aggregation synchronized collecting distributing
+
+  partner sys_id: 02:00:00:00:00:02
+  partner sys_priority: 32768
+  partner port_id: 1
+  partner port_priority: 32768
+  partner key: 1
+  partner state: activity timeout aggregation synchronized collecting distributing
+
+member: eno2: current attached
+  port_id: 2
+  port_priority: 65535
+  may_enable: true
+
+  actor sys_id: 02:00:00:00:00:01
+  actor sys_priority: 65534
+  actor port_id: 2
+  actor port_priority: 65535
+  actor key: 1
+  actor state: activity timeout aggregation synchronized collecting distributing
+
+  partner sys_id: 02:00:00:00:00:02
+  partner sys_priority: 32768
+  partner port_id: 2
+  partner port_priority: 32768
+  partner key: 1
+  partner state: activity timeout aggregation synchronized collecting distributing
