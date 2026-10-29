@@ -1,0 +1,207 @@
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+import yaml
+from jinja2 import Environment, StrictUndefined
+
+ROOT = Path(__file__).resolve().parents[1]
+INSTALLER = ROOT / "integration/kolla-ansible/apply.py"
+
+
+def run(*args, cwd=None):
+    return subprocess.run([str(x) for x in args], cwd=cwd, capture_output=True, text=True)
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    assert INSTALLER.exists(), "Kolla-Ansible integration is not implemented"
+    target = tmp_path / "kolla-ansible"
+    p = run("git", "clone", "--no-hardlinks", ROOT / "vendor-references/kolla-ansible", target)
+    assert p.returncode == 0, p.stderr
+    return target
+
+
+def install(checkout, action):
+    return run(sys.executable, INSTALLER, action, checkout)
+
+
+def test_patch_apply_idempotence_and_reverse_preserve_unrelated(checkout):
+    assert install(checkout, "--check").returncode == 0
+    unrelated = checkout / "operator-notes.txt"
+    unrelated.write_text("keep me\n")
+    first = install(checkout, "--apply")
+    assert first.returncode == 0, first.stderr
+    second = install(checkout, "--apply")
+    assert second.returncode == 0 and json.loads(second.stdout)["state"] == "already_applied"
+    template = checkout / "ansible/roles/prometheus/templates/prometheus-host-exporter.json.j2"
+    assert template.exists()
+    assert install(checkout, "--reverse").returncode == 0
+    assert not template.exists()
+    assert unrelated.read_text() == "keep me\n"
+    assert run("git", "diff", "--exit-code", cwd=checkout).returncode == 0
+
+
+def test_patch_rejects_wrong_revision_without_changes(checkout):
+    p = run("git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+            "commit", "--allow-empty", "-m", "different revision", cwd=checkout)
+    assert p.returncode == 0
+    p = install(checkout, "--apply")
+    assert p.returncode != 0 and "revision" in p.stderr.lower()
+    assert run("git", "diff", "--exit-code", cwd=checkout).returncode == 0
+
+
+def test_patch_conflict_does_not_apply_other_files(checkout):
+    main = checkout / "ansible/roles/prometheus/defaults/main.yml"
+    main.write_text("operator replaces service definitions\n")
+    before = run("git", "diff", cwd=checkout).stdout
+    assert install(checkout, "--apply").returncode != 0
+    assert run("git", "diff", cwd=checkout).stdout == before
+
+
+def render(checkout, name, variables):
+    path = checkout / "ansible/roles/prometheus/templates" / name
+    env = Environment(undefined=StrictUndefined)
+    env.filters.update(to_json=json.dumps, to_nice_yaml=lambda value: yaml.safe_dump(value, sort_keys=False),
+                       bool=bool)
+    return env.from_string(path.read_text()).render(**variables)
+
+
+@pytest.mark.parametrize("engine", ["docker", "podman"])
+@pytest.mark.parametrize("address", ["192.0.2.10", "2001:db8::10"])
+def test_config_json_and_source_mapping(checkout, engine, address):
+    assert install(checkout, "--apply").returncode == 0
+    c = {"http": {"listen": address, "port": 9188},
+         "host": {"name": "inventory-a", "nova_name": "nova.example",
+                  "node_instance": f"[{address}]:9100" if ":" in address else address + ":9100"},
+         "collectors": {"containers": {"engine": engine, "enabled": False}}}
+    variables = {"container_config_directory": "/var/lib/kolla/config_files",
+                 "prometheus_host_exporter_effective_config": c}
+    doc = json.loads(render(checkout, "prometheus-host-exporter.json.j2", variables))
+    assert doc["command"] == "/opt/host-exporter/bin/kolla-host-exporter --config /etc/host-exporter/config.yml"
+    assert doc["config_files"][0]["dest"] == "/etc/host-exporter/config.yml"
+    assert doc["config_files"][0]["owner"] == "prometheus"
+    actual = yaml.safe_load(render(checkout, "prometheus-host-exporter.yml.j2", variables))
+    assert actual["host"]["name"] == "inventory-a"
+    assert actual["host"]["nova_name"] == "nova.example"
+    assert actual["http"]["listen"] == address
+
+
+def test_secure_inventory_files_use_explicit_destinations(checkout):
+    assert install(checkout, "--apply").returncode == 0
+    c = {"http": {"tls_cert": "/etc/host-exporter/server.crt",
+                  "tls_key": "/etc/host-exporter/server.key",
+                  "inventory_token_file": "/etc/host-exporter/inventory.token",
+                  "metrics_token_file": "/etc/host-exporter/metrics.token"}}
+    result = json.loads(render(checkout, "prometheus-host-exporter.json.j2", {
+        "container_config_directory": "/var/lib/kolla/config_files",
+        "prometheus_host_exporter_effective_config": c}))
+    paths = {x["dest"]: x for x in result["config_files"]}
+    assert paths["/etc/host-exporter/server.key"]["perm"] == "0600"
+    assert paths["/etc/host-exporter/inventory.token"]["perm"] == "0600"
+
+
+def test_proxy_config_targets_only_local_runtime(checkout):
+    assert install(checkout, "--apply").returncode == 0
+    result = json.loads(render(checkout, "prometheus-runtime-proxy.json.j2", {
+        "container_config_directory": "/var/lib/kolla/config_files"}))
+    assert result["command"] == "/usr/sbin/haproxy -W -db -f /etc/haproxy/host-runtime.cfg"
+    assert result["config_files"][0]["dest"] == "/etc/haproxy/host-runtime.cfg"
+
+
+def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout, tmp_path):
+    import re
+    assert install(checkout, "--apply").returncode == 0
+    source = (checkout / "ansible/roles/prometheus/templates/prometheus.yml.j2").read_text()
+    variables = {key: False for key in re.findall(r'\benable_\w+', source)}
+    variables.update(enable_prometheus_host_exporter=True, enable_prometheus_alertmanager=True,
+        prometheus_scrape_interval="30s", prometheus_external_labels={}, prometheus_alert_rules={"files": []},
+        prometheus_password="test-only", prometheus_port=9091, prometheus_host_exporter_port=9188,
+        groups={"prometheus": [], "prometheus-host-exporter": ["inventory-a"], "prometheus-alertmanager": []},
+        hostvars={"inventory-a": {"prometheus_host_exporter_scrape_options": {"scheme": "https",
+            "authorization": {"credentials_file": "/token"}, "tls_config": {"ca_file": "/ca"}}}})
+    env = Environment(undefined=StrictUndefined)
+    env.filters.update(bool=bool, to_json=json.dumps, basename=os.path.basename,
+        kolla_address=lambda *args, **kw: "2001:db8::10",
+        put_address_in_context=lambda address, *args: "[" + address + "]")
+    config = yaml.safe_load(env.from_string(source).render(**variables))
+    job = next(j for j in config["scrape_configs"] if j["job_name"] == "host-exporter-inventory-a")
+    assert job["static_configs"][0]["targets"] == ["[2001:db8::10]:9188"]
+    assert job["authorization"]["credentials_file"] == "/token"
+    assert config["alerting"]["alertmanagers"] is not None
+
+
+@pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
+@pytest.mark.parametrize("enabled", [True, False])
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled):
+    assert install(checkout, "--apply").returncode == 0
+    import getpass
+    import grp
+    custom = tmp_path / "overrides/prometheus-host-exporter"
+    (custom / "compute-a").mkdir(parents=True)
+    (custom / "config.yml").write_text("collectors:\n  packages:\n    allowlist: [common]\n  hardware:\n    enabled: false\n")
+    (custom / "compute-a/config.yml").write_text("host:\n  nova_name: nova-different\ncollectors:\n  packages:\n    allowlist: [host-only]\n    enabled: false\n")
+    disabled = ["server", "node_exporter", "mysqld_exporter", "memcached_exporter", "cadvisor",
+                "alertmanager", "openstack_exporter", "elasticsearch_exporter", "blackbox_exporter", "libvirt_exporter"]
+    variables = yaml.safe_load((checkout / "ansible/group_vars/all.yml").read_text())
+    variables.update({"enable_prometheus_" + name: False for name in disabled})
+    variables.update({
+        "enable_prometheus_host_exporter": enabled, "prometheus_host_exporter_port": 9188,
+        "prometheus_host_exporter_runtime_proxy_enabled": enabled,
+        "enable_haproxy": False, "enable_grafana": False, "enable_skyline": False,
+        "api_interface": "eth0", "api_address_family": family,
+        "fixture_facts": {"hostname": "os-different", "os_family": "Debian",
+            "eth0": {"ipv4": {"address": "192.0.2.10"}, "ipv6": [{"address": "2001:db8::10", "scope": "global"}]}},
+        "ansible_connection": "local", "ansible_python_interpreter": sys.executable,
+        "ansible_become": False, "kolla_action": "config", "kolla_container_engine": engine,
+        "docker_registry": "", "docker_namespace": "kolla", "docker_image_name_prefix": "",
+        "openstack_tag": "test", "default_extra_volumes": [], "default_container_dimensions": {},
+        "default_container_healthcheck_interval": 30, "default_container_healthcheck_timeout": 30,
+        "default_container_healthcheck_retries": 3,
+        "node_config_directory": str(tmp_path / "generated"),
+        "node_custom_config": str(tmp_path / "overrides"),
+        "container_config_directory": "/var/lib/kolla/config_files",
+        "config_owner_user": getpass.getuser(), "config_owner_group": grp.getgrgid(os.getgid()).gr_name,
+        "kolla_copy_ca_into_containers": False, "prometheus_node_exporter_port": "9100",
+        "prometheus_libvirt_exporter_port": "9177", "prometheus_cadvisor_port": "18080",
+        "kolla_internal_vip_address": "192.0.2.1", "kolla_external_vip_address": "192.0.2.1",
+        "kolla_internal_fqdn": "internal.example", "kolla_external_fqdn": "external.example",
+        "prometheus_password": "test-only", "prometheus_haproxy_password": "test-only",
+        "prometheus_grafana_password": "test-only", "prometheus_alertmanager_password": "test-only",
+    })
+    inventory = tmp_path / "inventory.yml"
+    inventory.write_text(yaml.safe_dump({"all": {"children": {"prometheus-host-exporter": {
+        "hosts": {"compute-a": variables}}}}}))
+    play = tmp_path / "play.yml"
+    play.write_text(yaml.safe_dump([{"hosts": "all", "gather_facts": False,
+        "pre_tasks": [{"set_fact": {"ansible_facts": "{{ fixture_facts }}"}}],
+        "roles": ["prometheus"], "tasks": [{"copy": {"content": "{{ prometheus_host_exporter_default_volumes | to_json }}",
+                                                      "dest": str(tmp_path / "volumes.json")}}]}]))
+    env = os.environ.copy()
+    for variable, directory in [("ROLES_PATH", "roles"), ("LIBRARY", "library"),
+                                ("ACTION_PLUGINS", "action_plugins"), ("FILTER_PLUGINS", "filter_plugins"),
+                                ("MODULE_UTILS", "module_utils")]:
+        env["ANSIBLE_" + variable] = str(checkout / "ansible" / directory)
+    env["ANSIBLE_LOCAL_TEMP"] = str(tmp_path / "ansible-local")
+    env["ANSIBLE_REMOTE_TEMP"] = str(tmp_path / "ansible-remote")
+    env["ANSIBLE_COLLECTIONS_PATH"] = str(ROOT / ".cache/collections")
+    result = subprocess.run([str(Path(sys.executable).parent / "ansible-playbook"), "-i", str(inventory), "-e", "kolla_action=config", str(play)],
+                            env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout[-6000:] + result.stderr[-2000:]
+    if not enabled:
+        assert not (tmp_path / "generated/prometheus-host-exporter").exists()
+        return
+    actual = yaml.safe_load((tmp_path / "generated/prometheus-host-exporter/config.yml").read_text())
+    from kolla_host_exporter.config import validate
+    validate(actual)
+    assert actual["collectors"]["packages"]["allowlist"] == ["host-only"]
+    assert actual["host"]["nova_name"] == "nova-different"
+    assert actual["http"]["listen"] == ("2001:db8::10" if family == "ipv6" else "192.0.2.10")
+    volumes = json.loads((tmp_path / "volumes.json").read_text())
+    assert "/proc:/host/proc:ro" in volumes
+    assert not any("/sys:" in v or "/var/lib/dpkg:" in v for v in volumes)
+    assert not any("docker.sock" in v or "podman.sock" in v for v in volumes)
+

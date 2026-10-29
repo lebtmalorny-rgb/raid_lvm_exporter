@@ -1,0 +1,401 @@
+diff --git a/ansible/group_vars/all.yml b/ansible/group_vars/all.yml
+index 7e049a6..b5c2d2b 100644
+--- a/ansible/group_vars/all.yml
++++ b/ansible/group_vars/all.yml
+@@ -1466,3 +1466,7 @@ keystone_identity_mappings: []
+ 
+ # this is UDP port
+ hacluster_corosync_port: 5405
++
++# Optional host inventory exporter (external Kolla image).
++enable_prometheus_host_exporter: false
++prometheus_host_exporter_port: 9188
+diff --git a/ansible/inventory/all-in-one b/ansible/inventory/all-in-one
+index 602eedd..0140bd2 100644
+--- a/ansible/inventory/all-in-one
++++ b/ansible/inventory/all-in-one
+@@ -593,3 +593,6 @@ letsencrypt
+ 
+ [letsencrypt-lego:children]
+ letsencrypt
++
++[prometheus-host-exporter:children]
++compute
+diff --git a/ansible/inventory/multinode b/ansible/inventory/multinode
+index ee5602a..7e3f67a 100644
+--- a/ansible/inventory/multinode
++++ b/ansible/inventory/multinode
+@@ -612,3 +612,6 @@ letsencrypt
+ 
+ [letsencrypt-lego:children]
+ letsencrypt
++
++[prometheus-host-exporter:children]
++compute
+diff --git a/ansible/roles/prometheus/defaults/main.yml b/ansible/roles/prometheus/defaults/main.yml
+index cbb7d05..92ae54b 100644
+--- a/ansible/roles/prometheus/defaults/main.yml
++++ b/ansible/roles/prometheus/defaults/main.yml
+@@ -1,5 +1,21 @@
+ ---
+ prometheus_services:
++  prometheus-host-exporter:
++    container_name: prometheus_host_exporter
++    group: prometheus-host-exporter
++    enabled: "{{ enable_prometheus_host_exporter | bool }}"
++    image: "{{ prometheus_host_exporter_image_full }}"
++    pid_mode: host
++    volumes: "{{ prometheus_host_exporter_default_volumes + prometheus_host_exporter_extra_volumes }}"
++    dimensions: "{{ prometheus_host_exporter_dimensions }}"
++    healthcheck: "{{ prometheus_host_exporter_healthcheck }}"
++  prometheus-runtime-proxy:
++    container_name: prometheus_runtime_proxy
++    group: prometheus-host-exporter
++    enabled: "{{ enable_prometheus_host_exporter | bool and prometheus_host_exporter_runtime_proxy_enabled | bool }}"
++    image: "{{ prometheus_host_exporter_runtime_proxy_image_full }}"
++    volumes: "{{ prometheus_runtime_proxy_default_volumes }}"
++    dimensions: "{{ default_container_dimensions }}"
+   prometheus-server:
+     container_name: prometheus_server
+     group: prometheus
+@@ -497,3 +513,54 @@ prometheus_node_exporter_cmdline_extras: ""
+ prometheus_openstack_exporter_cmdline_extras: ""
+ 
+ prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_alertmanager_port }}"
++
++# Host inventory exporter: service behavior lives in config.yml overrides.
++prometheus_host_exporter_image: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ docker_image_name_prefix }}prometheus-host-exporter"
++prometheus_host_exporter_tag: "{{ prometheus_tag }}"
++prometheus_host_exporter_image_full: "{{ prometheus_host_exporter_image }}:{{ prometheus_host_exporter_tag }}"
++prometheus_host_exporter_dimensions: "{{ default_container_dimensions }}"
++prometheus_host_exporter_extra_volumes: "{{ prometheus_extra_volumes }}"
++prometheus_host_exporter_runtime_proxy_enabled: false
++prometheus_host_exporter_runtime_proxy_port: 9189
++prometheus_host_exporter_runtime_proxy_image_full: "{{ docker_registry ~ '/' if docker_registry else '' }}{{ docker_namespace }}/{{ docker_image_name_prefix }}haproxy:{{ prometheus_tag }}"
++prometheus_host_exporter_runtime_socket: "{{ '/run/podman/podman.sock' if kolla_container_engine == 'podman' else '/var/run/docker.sock' }}"
++prometheus_host_exporter_rpm_database: /var/lib/rpm
++prometheus_host_exporter_healthcheck:
++  test: [CMD, /opt/host-exporter/bin/kolla-host-exporter, --config, /etc/host-exporter/config.yml, --healthcheck]
++  interval: "{{ default_container_healthcheck_interval }}"
++  timeout: "{{ default_container_healthcheck_timeout }}"
++  retries: "{{ default_container_healthcheck_retries }}"
++  start_period: 40
++prometheus_host_exporter_config:
++  http:
++    listen: "{{ 'api' | kolla_address }}"
++    port: "{{ prometheus_host_exporter_port | int }}"
++  host:
++    name: "{{ inventory_hostname }}"
++    nova_name: "{{ prometheus_host_exporter_nova_name | default(ansible_facts.hostname) }}"
++    node_instance: "{{ prometheus_instance_label | default(('api' | kolla_address | put_address_in_context('url')) ~ ':' ~ prometheus_node_exporter_port, true) }}"
++    libvirt_instance: "{{ prometheus_instance_label | default(('api' | kolla_address | put_address_in_context('url')) ~ ':' ~ prometheus_libvirt_exporter_port, true) }}"
++    cadvisor_instance: "{{ prometheus_instance_label | default(('api' | kolla_address | put_address_in_context('url')) ~ ':' ~ prometheus_cadvisor_port, true) }}"
++  collectors:
++    containers:
++      enabled: "{{ prometheus_host_exporter_runtime_proxy_enabled | bool }}"
++      engine: "{{ kolla_container_engine }}"
++      url: "{{ 'http://127.0.0.1:' ~ prometheus_host_exporter_runtime_proxy_port if prometheus_host_exporter_runtime_proxy_enabled | bool else '' }}"
++      socket: /run/host-runtime.sock
++# Mount only the source families selected by the merged service configuration.
++prometheus_host_exporter_default_volumes: >-
++  {{ [node_config_directory ~ '/prometheus-host-exporter/:' ~ container_config_directory ~ '/:ro',
++      'kolla_logs:/var/log/kolla/']
++     + (['/proc:/host/proc:ro'] if
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('system', {}).get('enabled', true) or
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('processes', {}).get('enabled', true) else [])
++     + (['/etc/hostname:/host/etc/hostname:ro', '/etc/os-release:/host/etc/os-release:ro', '/etc/machine-id:/host/etc/machine-id:ro'] if
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('system', {}).get('enabled', true) else [])
++     + (['/sys:/host/sys:ro'] if
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('hardware', {}).get('enabled', true) else [])
++     + ((['/var/lib/dpkg:/host/var/lib/dpkg:ro'] if ansible_facts.os_family == 'Debian' else
++         [prometheus_host_exporter_rpm_database ~ ':/host/var/lib/rpm:ro']) if
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('packages', {}).get('enabled', true) else []) }}
++prometheus_runtime_proxy_default_volumes:
++  - "{{ node_config_directory }}/prometheus-runtime-proxy/:{{ container_config_directory }}/:ro"
++  - "{{ prometheus_host_exporter_runtime_socket }}:/run/host-runtime.sock:ro"
+diff --git a/ansible/roles/prometheus/handlers/main.yml b/ansible/roles/prometheus/handlers/main.yml
+index 9b58a23..19ac078 100644
+--- a/ansible/roles/prometheus/handlers/main.yml
++++ b/ansible/roles/prometheus/handlers/main.yml
+@@ -131,3 +131,29 @@
+     image: "{{ service.image }}"
+     volumes: "{{ service.volumes }}"
+     dimensions: "{{ service.dimensions }}"
++
++- name: Restart prometheus-runtime-proxy container
++  vars:
++    service: "{{ prometheus_services['prometheus-runtime-proxy'] }}"
++  become: true
++  kolla_container:
++    action: recreate_or_restart_container
++    common_options: "{{ docker_common_options }}"
++    name: "{{ service.container_name }}"
++    image: "{{ service.image }}"
++    volumes: "{{ service.volumes }}"
++    dimensions: "{{ service.dimensions }}"
++
++- name: Restart prometheus-host-exporter container
++  vars:
++    service: "{{ prometheus_services['prometheus-host-exporter'] }}"
++  become: true
++  kolla_container:
++    action: recreate_or_restart_container
++    common_options: "{{ docker_common_options }}"
++    name: "{{ service.container_name }}"
++    image: "{{ service.image }}"
++    pid_mode: "{{ service.pid_mode }}"
++    volumes: "{{ service.volumes }}"
++    dimensions: "{{ service.dimensions }}"
++    healthcheck: "{{ service.healthcheck }}"
+diff --git a/ansible/roles/prometheus/tasks/config.yml b/ansible/roles/prometheus/tasks/config.yml
+index 5b9f7a1..3f10a35 100644
+--- a/ansible/roles/prometheus/tasks/config.yml
++++ b/ansible/roles/prometheus/tasks/config.yml
+@@ -21,6 +21,9 @@
+     mode: "0660"
+   with_dict: "{{ prometheus_services | select_services_enabled_and_mapped_to_host }}"
+ 
++- import_tasks: host-exporter-config.yml
++  when: enable_prometheus_host_exporter | bool
++
+ - name: Find custom prometheus alert rules files
+   find:
+     path: "{{ node_custom_config }}/prometheus/"
+diff --git a/ansible/roles/prometheus/tasks/host-exporter-config.yml b/ansible/roles/prometheus/tasks/host-exporter-config.yml
+new file mode 100644
+index 0000000..9031551
+--- /dev/null
++++ b/ansible/roles/prometheus/tasks/host-exporter-config.yml
+@@ -0,0 +1,36 @@
++---
++- name: Render merged host exporter configuration
++  become: true
++  template:
++    src: prometheus-host-exporter.yml.j2
++    dest: "{{ node_config_directory }}/prometheus-host-exporter/config.yml"
++    mode: '0600'
++  when: inventory_hostname in groups.get('prometheus-host-exporter', [])
++
++- name: Copy host exporter secrets from explicit operator files
++  become: true
++  vars:
++    http: "{{ prometheus_host_exporter_effective_config.get('http', {}) }}"
++  copy:
++    src: "{{ lookup('first_found', [node_custom_config ~ '/prometheus-host-exporter/' ~ inventory_hostname ~ '/' ~ item.filename, node_custom_config ~ '/prometheus-host-exporter/' ~ item.filename]) }}"
++    dest: "{{ node_config_directory }}/prometheus-host-exporter/{{ item.filename }}"
++    mode: '0600'
++  loop:
++    - {option: tls_cert, filename: server.crt}
++    - {option: tls_key, filename: server.key}
++    - {option: inventory_token_file, filename: inventory.token}
++    - {option: metrics_token_file, filename: metrics.token}
++  when:
++    - inventory_hostname in groups.get('prometheus-host-exporter', [])
++    - http.get(item.option, '') | length > 0
++  no_log: true
++
++- name: Render local runtime proxy allowlist
++  become: true
++  template:
++    src: prometheus-runtime-proxy.cfg.j2
++    dest: "{{ node_config_directory }}/prometheus-runtime-proxy/host-runtime.cfg"
++    mode: '0640'
++  when:
++    - inventory_hostname in groups.get('prometheus-host-exporter', [])
++    - prometheus_host_exporter_runtime_proxy_enabled | bool
+diff --git a/ansible/roles/prometheus/tasks/host-exporter-load.yml b/ansible/roles/prometheus/tasks/host-exporter-load.yml
+new file mode 100644
+index 0000000..929de6f
+--- /dev/null
++++ b/ansible/roles/prometheus/tasks/host-exporter-load.yml
+@@ -0,0 +1,31 @@
++---
++- name: Initialise host exporter service configuration
++  set_fact:
++    prometheus_host_exporter_effective_config: "{{ prometheus_host_exporter_config }}"
++
++- name: Merge common and host service overrides in order
++  set_fact:
++    prometheus_host_exporter_effective_config: >-
++      {{ prometheus_host_exporter_effective_config | combine(lookup('template', item) | from_yaml | default({}, true), recursive=true, list_merge='replace') }}
++  loop: >-
++    {{ query('fileglob', node_custom_config ~ '/prometheus-host-exporter/config.yml')
++       + query('fileglob', node_custom_config ~ '/prometheus-host-exporter/' ~ inventory_hostname ~ '/config.yml') }}
++  no_log: true
++
++- name: Preserve numeric port with non-native Ansible Jinja rendering
++  set_fact:
++    prometheus_host_exporter_effective_config: >-
++      {{ prometheus_host_exporter_effective_config | combine({'http': {'port': prometheus_host_exporter_effective_config.http.port | int}}, recursive=true) }}
++
++- name: Validate host exporter endpoint and secret file contract
++  vars:
++    http: "{{ prometheus_host_exporter_effective_config.get('http', {}) }}"
++  assert:
++    that:
++      - http.get('port', 9188) | int == prometheus_host_exporter_port | int
++      - not http.get('inventory_enabled', false) or (http.get('tls_cert', '') | length > 0 and http.get('tls_key', '') | length > 0 and http.get('inventory_token_file', '') | length > 0)
++      - http.get('tls_cert', '') in ['', '/etc/host-exporter/server.crt']
++      - http.get('tls_key', '') in ['', '/etc/host-exporter/server.key']
++      - http.get('inventory_token_file', '') in ['', '/etc/host-exporter/inventory.token']
++      - http.get('metrics_token_file', '') in ['', '/etc/host-exporter/metrics.token']
++    fail_msg: 'Host exporter network inventory requires TLS/token and standard secret destinations; port must match scrape target.'
+diff --git a/ansible/roles/prometheus/tasks/main.yml b/ansible/roles/prometheus/tasks/main.yml
+index bc5d1e6..29d60cf 100644
+--- a/ansible/roles/prometheus/tasks/main.yml
++++ b/ansible/roles/prometheus/tasks/main.yml
+@@ -1,2 +1,5 @@
+ ---
++- import_tasks: host-exporter-load.yml
++  when: enable_prometheus_host_exporter | bool
++
+ - include_tasks: "{{ kolla_action }}.yml"
+diff --git a/ansible/roles/prometheus/tasks/precheck.yml b/ansible/roles/prometheus/tasks/precheck.yml
+index af72d2e..2f3f47b 100644
+--- a/ansible/roles/prometheus/tasks/precheck.yml
++++ b/ansible/roles/prometheus/tasks/precheck.yml
+@@ -12,6 +12,8 @@
+     container_engine: "{{ kolla_container_engine }}"
+     name:
+       - prometheus_server
++      - prometheus_host_exporter
++      - prometheus_runtime_proxy
+       - prometheus_node_exporter
+       - prometheus_memcached_exporter
+       - prometheus_mysqld_exporter
+@@ -184,3 +186,28 @@
+     - enable_prometheus_libvirt_exporter | bool
+   with_items:
+     - "{{ prometheus_libvirt_exporter_port }}"
++
++- name: Check host exporter port before first deployment
++  wait_for:
++    host: "{{ 'api' | kolla_address }}"
++    port: "{{ prometheus_host_exporter_port }}"
++    connect_timeout: 1
++    timeout: 1
++    state: stopped
++  when:
++    - enable_prometheus_host_exporter | bool
++    - inventory_hostname in groups.get('prometheus-host-exporter', [])
++    - container_facts.containers['prometheus_host_exporter'] is not defined
++
++- name: Check local runtime proxy port before first deployment
++  wait_for:
++    host: 127.0.0.1
++    port: "{{ prometheus_host_exporter_runtime_proxy_port }}"
++    connect_timeout: 1
++    timeout: 1
++    state: stopped
++  when:
++    - enable_prometheus_host_exporter | bool
++    - prometheus_host_exporter_runtime_proxy_enabled | bool
++    - inventory_hostname in groups.get('prometheus-host-exporter', [])
++    - container_facts.containers['prometheus_runtime_proxy'] is not defined
+diff --git a/ansible/roles/prometheus/templates/prometheus-host-exporter.json.j2 b/ansible/roles/prometheus/templates/prometheus-host-exporter.json.j2
+new file mode 100644
+index 0000000..694f1ab
+--- /dev/null
++++ b/ansible/roles/prometheus/templates/prometheus-host-exporter.json.j2
+@@ -0,0 +1,12 @@
++{
++  "command": "/opt/host-exporter/bin/kolla-host-exporter --config /etc/host-exporter/config.yml",
++  "config_files": [
++    {"source": "{{ container_config_directory }}/config.yml", "dest": "/etc/host-exporter/config.yml", "owner": "prometheus", "perm": "0600"}
++{% for option, filename in [('tls_cert', 'server.crt'), ('tls_key', 'server.key'), ('inventory_token_file', 'inventory.token'), ('metrics_token_file', 'metrics.token')] %}
++{% if prometheus_host_exporter_effective_config.get('http', {}).get(option, '') %}
++    ,{"source": "{{ container_config_directory }}/{{ filename }}", "dest": {{ prometheus_host_exporter_effective_config['http'][option] | to_json }}, "owner": "prometheus", "perm": "0600"}
++{% endif %}
++{% endfor %}
++  ],
++  "permissions": [{"path": "/var/log/kolla/prometheus", "owner": "prometheus:kolla", "recurse": true}]
++}
+diff --git a/ansible/roles/prometheus/templates/prometheus-host-exporter.yml.j2 b/ansible/roles/prometheus/templates/prometheus-host-exporter.yml.j2
+new file mode 100644
+index 0000000..a2e833c
+--- /dev/null
++++ b/ansible/roles/prometheus/templates/prometheus-host-exporter.yml.j2
+@@ -0,0 +1 @@
++{{ prometheus_host_exporter_effective_config | to_nice_yaml }}
+diff --git a/ansible/roles/prometheus/templates/prometheus-runtime-proxy.cfg.j2 b/ansible/roles/prometheus/templates/prometheus-runtime-proxy.cfg.j2
+new file mode 100644
+index 0000000..ec9ec2e
+--- /dev/null
++++ b/ansible/roles/prometheus/templates/prometheus-runtime-proxy.cfg.j2
+@@ -0,0 +1,22 @@
++global
++    maxconn 32
++    log stdout format raw local0
++
++defaults
++    mode http
++    timeout connect 2s
++    timeout client 5s
++    timeout server 5s
++    timeout http-request 5s
++    timeout http-keep-alive 1s
++
++frontend runtime_read_only
++    bind 127.0.0.1:{{ prometheus_host_exporter_runtime_proxy_port }}
++    acl allowed_method method GET
++    acl allowed_path path -m str /containers/json
++    acl allowed_query query -m str all=1
++    http-request deny deny_status 403 unless allowed_method allowed_path allowed_query
++    default_backend runtime_socket
++
++backend runtime_socket
++    server runtime /run/host-runtime.sock
+diff --git a/ansible/roles/prometheus/templates/prometheus-runtime-proxy.json.j2 b/ansible/roles/prometheus/templates/prometheus-runtime-proxy.json.j2
+new file mode 100644
+index 0000000..7f0c56c
+--- /dev/null
++++ b/ansible/roles/prometheus/templates/prometheus-runtime-proxy.json.j2
+@@ -0,0 +1,4 @@
++{
++  "command": "/usr/sbin/haproxy -W -db -f /etc/haproxy/host-runtime.cfg",
++  "config_files": [{"source": "{{ container_config_directory }}/host-runtime.cfg", "dest": "/etc/haproxy/host-runtime.cfg", "owner": "root", "perm": "0600"}]
++}
+diff --git a/ansible/roles/prometheus/templates/prometheus.yml.j2 b/ansible/roles/prometheus/templates/prometheus.yml.j2
+index 6176a4b..0e6ea94 100644
+--- a/ansible/roles/prometheus/templates/prometheus.yml.j2
++++ b/ansible/roles/prometheus/templates/prometheus.yml.j2
+@@ -241,6 +241,22 @@ scrape_configs:
+ {% endfor %}
+ {% endif %}
+ 
++{% if enable_prometheus_host_exporter | bool %}
++{% for host in groups.get('prometheus-host-exporter', []) %}
++  - job_name: {{ ('host-exporter-' ~ host) | to_json }}
++    scrape_interval: 30s
++    scrape_timeout: 10s
++    static_configs:
++      - targets:
++          - '{{ 'api' | kolla_address(host) | put_address_in_context('url') }}:{{ hostvars[host].prometheus_host_exporter_port | default(prometheus_host_exporter_port) }}'
++        labels:
++          exporter_host: {{ host | to_json }}
++{% for key, value in hostvars[host].prometheus_host_exporter_scrape_options | default({}) | dictsort %}
++    {{ key }}: {{ value | to_json }}
++{% endfor %}
++{% endfor %}
++{% endif %}
++
+ {% if enable_prometheus_alertmanager | bool %}
+   - job_name: alertmanager
+     static_configs:
+@@ -278,3 +294,4 @@ alerting:
+ {% endif %}
+ {% endfor %}
+ {% endif %}
++
+diff --git a/ansible/site.yml b/ansible/site.yml
+index 56c1688..21a9068 100644
+--- a/ansible/site.yml
++++ b/ansible/site.yml
+@@ -433,6 +433,7 @@
+   hosts:
+     - prometheus
+     - prometheus-node-exporter
++    - prometheus-host-exporter
+     - prometheus-mysqld-exporter
+     - prometheus-memcached-exporter
+     - prometheus-cadvisor

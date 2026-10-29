@@ -1,0 +1,11 @@
+# /etc/kolla/config/prometheus-host-exporter/config.yml
+# Omitted settings use the exporter's documented defaults.
+collectors:
+  packages:
+    allowlist: [qemu-kvm, libvirt-daemon-system, openvswitch-switch]
+  processes:
+    groups:
+      virtual-machines: ["qemu.*"]
+      libvirt: ["libvirtd", "virtqemud"]
+      networking: ["ovs-vswitchd", "ovsdb-server"]
+# The runtime proxy profile in globals.yml enables containers collection.

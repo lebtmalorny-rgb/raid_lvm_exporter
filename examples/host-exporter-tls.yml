@@ -1,0 +1,8 @@
+# Merge into /etc/kolla/config/prometheus-host-exporter/config.yml.
+# Place these four operator-created files alongside config.yml or in <host>/.
+http:
+  inventory_enabled: true
+  tls_cert: /etc/host-exporter/server.crt
+  tls_key: /etc/host-exporter/server.key
+  inventory_token_file: /etc/host-exporter/inventory.token
+  metrics_token_file: /etc/host-exporter/metrics.token

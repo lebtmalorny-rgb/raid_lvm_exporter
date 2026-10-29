@@ -1,0 +1,7 @@
+# Append to an existing Kolla inventory; these are example node names.
+[prometheus-host-exporter:children]
+compute
+
+# Configure this mapping if Nova's hypervisor_hostname differs from OS hostname:
+# [compute]
+# compute-a prometheus_host_exporter_nova_name=compute-a.cloud.example

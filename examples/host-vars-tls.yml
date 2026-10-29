@@ -1,0 +1,12 @@
+# Example host_vars/compute-a.yml. TLS SAN must match the scrape address.
+prometheus_host_exporter_scrape_options:
+  scheme: https
+  tls_config:
+    ca_file: /etc/prometheus/host-exporter-ca.crt
+    insecure_skip_verify: false
+  authorization:
+    type: Bearer
+    credentials_file: /etc/prometheus/compute-a.metrics.token
+# Copy CA/token to /etc/kolla/config/prometheus/extras/ on the deployment node;
+# Kolla copies extras to the corresponding /etc/prometheus/ path. Token must
+# match compute-a's metrics.token; inventory.token remains separate.

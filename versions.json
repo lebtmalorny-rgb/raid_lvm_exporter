@@ -9,6 +9,68 @@
     "kolla-ansible": {
       "url": "https://github.com/openstack/kolla-ansible.git",
       "commit": "7222f0fb4b78ab668834a7d548661ea5c76bd099"
+    },
+    "ansible-collection-kolla": {
+      "url": "https://github.com/openstack/ansible-collection-kolla.git",
+      "commit": "09189c7b093c285efcaea5e621054e3259b0d64b"
     }
+  },
+  "monitoring": {
+    "prometheus-node-exporter": {
+      "version": "1.8.2",
+      "location": "https://github.com/prometheus/node_exporter/releases/download/v${version}/node_exporter-${version}.linux-${debian_arch}.tar.gz",
+      "sha256": {
+        "amd64": "6809dd0b3ec45fd6e992c19071d6b5253aed3ead7bf0686885a51d85c6643c66",
+        "arm64": "627382b9723c642411c33f48861134ebe893e70a63bcc8b3fc0619cd0bfac4be"
+      }
+    },
+    "prometheus-openstack-exporter": {
+      "version": "1.7.0",
+      "location": "https://github.com/openstack-exporter/openstack-exporter/releases/download/v${version}/openstack-exporter_${version}_linux_${debian_arch}.tar.gz",
+      "sha256": {
+        "amd64": "dfaa0d3dcff22e882d3f61c56bb9ac6f70790df9d67361464159bbb4c7223192",
+        "arm64": "d6e0b23fe755732a93796255e3a2be8ec5a699b0a64c21afd377c60ccf60cd55"
+      }
+    },
+    "prometheus-libvirt-exporter": {
+      "version": "2.2.0",
+      "location": "https://github.com/inovex/prometheus-libvirt-exporter/releases/download/v${version}/prometheus-libvirt-exporter-${version}.linux-${debian_arch}.tar.gz",
+      "sha256": {
+        "amd64": "37e26779be1ebaef2e76d7304a3d3ecfbdc232a5c57645ee0f97b13f014bd842",
+        "arm64": "94ac011349d60d70c14985df2942d02ecac87c0b7c7a468133394eb1800a22b0"
+      }
+    },
+    "prometheus-cadvisor": {
+      "version": "0.49.2",
+      "location": "https://github.com/google/cadvisor/releases/download/v${version}/cadvisor-v${version}-linux-${debian_arch}",
+      "sha256": {
+        "amd64": "e8273ebfd18bac96834de3eb74a86bda4c2c6d6e9b4c924bdbf1f93e4e0bc24f",
+        "arm64": "5b852edb911cfe3df7448b03ccbdc6538b6ff00299527864234127cc54f8080f"
+      }
+    },
+    "prometheus-server": {
+      "version": "3.2.1",
+      "location": "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.linux-${debian_arch}.tar.gz",
+      "sha256": {
+        "amd64": "a622e3007c9109a7f470e1433cbd29bf392596715cf7eea8b81b37fa9d26b7be",
+        "arm64": "f2dec3178f1181c1b795b275750d056e71ead13f7fbfe08b76834c4ec20b748e"
+      }
+    }
+  },
+  "ansible_collections": {
+    "ansible.posix": "1.6.2",
+    "ansible.netcommon": "7.2.0",
+    "ansible.utils": "5.1.2",
+    "containers.podman": "1.21.2",
+    "community.crypto": "2.26.9",
+    "community.docker": "4.8.9",
+    "community.general": "10.7.9",
+    "community.library_inventory_filtering_v1": "1.1.5"
+  },
+  "optional_sources": {
+    "ipmi_exporter": "1.10.1",
+    "smartctl_exporter": "0.12.0",
+    "redfish": "operator-selected schema; availability integration only",
+    "multipath": "operator-selected schema; availability integration only"
   }
 }

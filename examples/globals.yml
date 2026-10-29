@@ -1,0 +1,17 @@
+# Merge selected values into your existing /etc/kolla/globals.yml.
+enable_prometheus: "yes"
+enable_grafana: "yes"
+enable_prometheus_alertmanager: "yes"
+enable_prometheus_node_exporter: "yes"
+enable_prometheus_openstack_exporter: "yes"
+# Legacy hypervisor capacity fields were removed in Nova API microversion 2.88.
+prometheus_openstack_exporter_compute_api_version: "2.87"
+enable_prometheus_libvirt_exporter: "yes"
+enable_prometheus_cadvisor: "{{ kolla_container_engine == 'docker' }}"
+enable_prometheus_host_exporter: true
+prometheus_host_exporter_tag: "2025.1-host-exporter-0.1.0"
+# Build/publish the native Kolla haproxy image with the same deployment tag first.
+prometheus_host_exporter_runtime_proxy_enabled: true
+# Optional systemd/FC are node-exporter collectors, not new daemons.
+# Merge with any existing extras rather than replacing them unknowingly.
+prometheus_node_exporter_cmdline_extras: "--collector.systemd --collector.fibrechannel"
