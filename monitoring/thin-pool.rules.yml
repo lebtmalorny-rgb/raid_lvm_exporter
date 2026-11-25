@@ -1,0 +1,60 @@
+groups:
+  - name: kolla-host-thin-pool
+    interval: 30s
+    rules:
+      - record: kolla_host_thin_pool:observed
+        expr: |
+          (kolla_host_thin_pool_present == 1)
+          and on (host, job, instance) (kolla_host_thin_pool_source_up == 1)
+
+      - alert: KollaHostThinPoolSourceUnavailable
+        expr: kolla_host_thin_pool_source_up == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Thin-pool status source unavailable on {{ $labels.host }}'
+
+      - alert: KollaHostThinPoolMissing
+        expr: |
+          (kolla_host_thin_pool_present == 0)
+          and on (host, job, instance) (kolla_host_thin_pool_source_up == 1)
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Expected thin pool {{ $labels.host }}/{{ $labels.pool }} is missing'
+
+      # Ratios range from 0 to 1. Tune the threshold and duration for each
+      # resource independently according to its growth and provisioning policy.
+      - alert: KollaHostThinPoolDataUsageHigh
+        expr: |
+          (kolla_host_thin_pool_data_used_ratio >= 0.85)
+          and on (host, job, instance, pool) kolla_host_thin_pool:observed
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'High thin-pool data usage on {{ $labels.host }}/{{ $labels.pool }}'
+
+      - alert: KollaHostThinPoolMetadataUsageHigh
+        expr: |
+          (kolla_host_thin_pool_metadata_used_ratio >= 0.85)
+          and on (host, job, instance, pool) kolla_host_thin_pool:observed
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'High thin-pool metadata usage on {{ $labels.host }}/{{ $labels.pool }}'
+
+      - alert: KollaHostThinPoolUnhealthyMode
+        expr: |
+          (kolla_host_thin_pool_mode_info{mode=~"ro|out_of_data_space|fail|error"} == 1)
+          and on (host, job, instance, pool) kolla_host_thin_pool:observed
+        labels: {severity: critical}
+        annotations:
+          summary: 'Thin pool {{ $labels.host }}/{{ $labels.pool }} reports mode {{ $labels.mode }}'
+
+      - alert: KollaHostThinPoolNeedsCheck
+        expr: |
+          (kolla_host_thin_pool_needs_check == 1)
+          and on (host, job, instance, pool) kolla_host_thin_pool:observed
+        labels: {severity: critical}
+        annotations:
+          summary: 'Thin pool {{ $labels.host }}/{{ $labels.pool }} reports needs_check'

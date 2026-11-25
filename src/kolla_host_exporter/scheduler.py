@@ -102,7 +102,7 @@ class SnapshotStore:
             if result.partial:
                 e["status"] = "partial"
                 e["errors"] += 1
-                if not e["last_success"]:
+                if not e["last_success"] or result.replace_on_partial:
                     e["data"] = copy.deepcopy(result.data)
                     e["collected_at"] = wall
             else:
@@ -126,6 +126,7 @@ class SnapshotStore:
 
     def view(self, now=None):
         mono = time.monotonic() if now is None else now
+        wall = time.time() if now is None else now
         with self.lock:
             entries = copy.deepcopy(self.entries)
             snapshot_id = self.identity + ":" + str(self.revision)
@@ -133,8 +134,13 @@ class SnapshotStore:
             last = e.pop("_success_mono")
             e["age_seconds"] = max(0, mono - last) if last is not None else None
             e["stale"] = last is None or e["age_seconds"] >= 2 * self.config["collectors"][name]["interval"]
+            if name == "thin_pool" and e["enabled"]:
+                from .thin_pool_metrics import expire_snapshot
+                expire_snapshot(e, wall, self.config["collectors"][name]["max_age"])
+                # Expiration can change inventory pages between collector runs.
+                snapshot_id += ":" + e["data"]["source"]
         return {"schema_version": 1, "snapshot_id": snapshot_id,
-                "generated_at": time.time() if now is None else now, "collectors": entries}
+                "generated_at": wall, "collectors": entries}
 
     def ready(self, now=None):
         return all(not e["stale"] and e["status"] == "success"

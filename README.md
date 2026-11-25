@@ -1,4 +1,4 @@
-# Kolla host exporter 0.3.0
+# Kolla host exporter 0.4.0
 
 Комплект исходников, сборки образа и интеграции с Kolla-Ansible Epoxy 2025.1.
 Новый exporter собирает инвентаризацию ОС, пакетов, процессов, topology/NUMA/DMI
@@ -25,6 +25,10 @@ Collectors optional; комплект включает два Kolla-образа
 Он связывает локальные диски с путями сервисов и обнаруживает потерю SMART по
 ожидаемому SSD. В комплекте 0.3.0-r2 команда `tools/acceptance.sh disk` сверяет
 реальный путь сервиса и диски Linux с данными Prometheus. [Настройка](docs/disk-diagnostics.md) · [Приёмка SSD](docs/acceptance.md#приёмка-ssd-на-compute-или-control).
+
+Версия 0.4.0 показывает заполнение данных и метаданных активных LVM thin pool,
+режим пула и флаг проверки метаданных. Профиль включается по узлам.
+[Настройка thin pool](docs/thin-pools.md).
 
 Начало работы на build/deploy машине с Python 3.10–3.12, Git и Docker:
 

@@ -8,9 +8,8 @@ if [[ -n "$(git status --porcelain --untracked-files=normal)" ]]; then
     echo 'Commit reviewed changes before creating a release' >&2
     exit 1
 fi
-# The r2 kit adds host-side acceptance tooling for the same 0.3.0 runtime.
-kit=dist/kolla-host-exporter-kit-0.3.0-r2.tar.gz
-git archive --format=tar --prefix=kolla-host-exporter-0.3.0/ HEAD | gzip -n > "$kit"
+kit=dist/kolla-host-exporter-kit-0.4.0.tar.gz
+git archive --format=tar --prefix=kolla-host-exporter-0.4.0/ HEAD | gzip -n > "$kit"
 "${PYTHON:-python3}" - "$kit" <<'PY'
 import hashlib
 import sys

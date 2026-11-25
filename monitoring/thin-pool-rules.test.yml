@@ -1,0 +1,159 @@
+rule_files: [thin-pool.rules.yml]
+evaluation_interval: 30s
+tests:
+  - name: data and metadata independently reach 85 percent for five minutes
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_thin_pool_source_up{host="a"}'
+        values: 1+0x7
+      - series: 'kolla_host_thin_pool_source_up{host="b"}'
+        values: 1+0x7
+      - series: 'kolla_host_thin_pool_present{host="a",pool="nova"}'
+        values: 1+0x7
+      - series: 'kolla_host_thin_pool_present{host="b",pool="nova"}'
+        values: 1+0x7
+      - series: 'kolla_host_thin_pool_present{host="a",pool="images"}'
+        values: 1+0x7
+      - series: 'kolla_host_thin_pool_data_used_ratio{host="a",pool="nova"}'
+        values: 0.84 0.85+0x5 0.60
+      - series: 'kolla_host_thin_pool_metadata_used_ratio{host="a",pool="nova"}'
+        values: 0.02+0x7
+      - series: 'kolla_host_thin_pool_data_used_ratio{host="a",pool="images"}'
+        values: 0.8499+0x7
+      - series: 'kolla_host_thin_pool_metadata_used_ratio{host="a",pool="images"}'
+        values: 0.84 0.85+0x5 0.60
+      - series: 'kolla_host_thin_pool_data_used_ratio{host="b",pool="nova"}'
+        values: 0.01+0x7
+      - series: 'kolla_host_thin_pool_metadata_used_ratio{host="b",pool="nova"}'
+        values: 0.8499+0x7
+    alert_rule_test:
+      - {eval_time: 5m, alertname: KollaHostThinPoolDataUsageHigh, exp_alerts: []}
+      - {eval_time: 5m, alertname: KollaHostThinPoolMetadataUsageHigh, exp_alerts: []}
+      - eval_time: 6m
+        alertname: KollaHostThinPoolDataUsageHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, host: a, pool: nova}
+            exp_annotations: {summary: 'High thin-pool data usage on a/nova'}
+      - eval_time: 6m
+        alertname: KollaHostThinPoolMetadataUsageHigh
+        exp_alerts:
+          - exp_labels: {severity: warning, host: a, pool: images}
+            exp_annotations: {summary: 'High thin-pool metadata usage on a/images'}
+    promql_expr_test:
+      - {eval_time: 7m, expr: 'ALERTS{alertname=~"KollaHostThinPool.*"}', exp_samples: []}
+
+  - name: critical pool modes and metadata check flag are independent
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_thin_pool_source_up{host="a"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_present{host="a",pool="read-only"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_present{host="a",pool="full"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_present{host="a",pool="failed"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_present{host="a",pool="error"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_present{host="a",pool="writable"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="read-only",mode="ro"}'
+        values: 1 stale
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="full",mode="out_of_data_space"}'
+        values: 1 stale
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="failed",mode="fail"}'
+        values: 1 stale
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="error",mode="error"}'
+        values: 1 stale
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="writable",mode="rw"}'
+        values: 1 1
+      - series: 'kolla_host_thin_pool_needs_check{host="a",pool="writable"}'
+        values: 1 0
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: KollaHostThinPoolUnhealthyMode
+        exp_alerts:
+          - exp_labels: {severity: critical, host: a, pool: read-only, mode: ro}
+            exp_annotations: {summary: 'Thin pool a/read-only reports mode ro'}
+          - exp_labels: {severity: critical, host: a, pool: full, mode: out_of_data_space}
+            exp_annotations: {summary: 'Thin pool a/full reports mode out_of_data_space'}
+          - exp_labels: {severity: critical, host: a, pool: failed, mode: fail}
+            exp_annotations: {summary: 'Thin pool a/failed reports mode fail'}
+          - exp_labels: {severity: critical, host: a, pool: error, mode: error}
+            exp_annotations: {summary: 'Thin pool a/error reports mode error'}
+      - eval_time: 0m
+        alertname: KollaHostThinPoolNeedsCheck
+        exp_alerts:
+          - exp_labels: {severity: critical, host: a, pool: writable}
+            exp_annotations: {summary: 'Thin pool a/writable reports needs_check'}
+    promql_expr_test:
+      - {eval_time: 1m, expr: 'ALERTS{alertname=~"KollaHostThinPool.*"}', exp_samples: []}
+
+  - name: source loss suppresses missing-pool and residual measurements
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_thin_pool_source_up{host="a",instance="local"}'
+        values: 1 1 0+0x5 stale 1
+      - series: 'kolla_host_thin_pool_present{host="a",instance="local",pool="expected"}'
+        values: 0+0x8 1
+      - series: 'kolla_host_thin_pool_present{host="a",instance="local",pool="old"}'
+        values: '_ _ 1+0x6 stale'
+      - series: 'kolla_host_thin_pool_data_used_ratio{host="a",instance="local",pool="old"}'
+        values: '_ _ 1+0x6 stale'
+      - series: 'kolla_host_thin_pool_metadata_used_ratio{host="a",instance="local",pool="old"}'
+        values: '_ _ 1+0x6 stale'
+      - series: 'kolla_host_thin_pool_mode_info{host="a",instance="local",pool="old",mode="fail"}'
+        values: '_ _ 1+0x6 stale'
+      - series: 'kolla_host_thin_pool_needs_check{host="a",instance="local",pool="old"}'
+        values: '_ _ 1+0x6 stale'
+      # A residual mode from a pool that has disappeared must not remain critical.
+      - series: 'kolla_host_thin_pool_mode_info{host="a",instance="local",pool="expected",mode="ro"}'
+        values: 1+0x8 stale
+      # An empty list from another target does not establish presence of a pool.
+      - series: 'kolla_host_thin_pool_source_up{host="a",instance="other"}'
+        values: 1+0x9
+      - series: 'kolla_host_collector_enabled{collector="thin_pool",host="disabled"}'
+        values: 0+0x9
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: KollaHostThinPoolMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, host: a, instance: local, pool: expected}
+            exp_annotations: {summary: 'Expected thin pool a/expected is missing'}
+      - {eval_time: 2m, alertname: KollaHostThinPoolMissing, exp_alerts: []}
+      - eval_time: 3m
+        alertname: KollaHostThinPoolSourceUnavailable
+        exp_alerts:
+          - exp_labels: {severity: warning, host: a, instance: local}
+            exp_annotations: {summary: 'Thin-pool status source unavailable on a'}
+    promql_expr_test:
+      - eval_time: 1m
+        expr: 'count by (alertname) (ALERTS{alertname=~"KollaHostThinPool.*"})'
+        exp_samples:
+          - {labels: '{alertname="KollaHostThinPoolMissing"}', value: 1}
+      - eval_time: 7m
+        expr: 'count by (alertname) (ALERTS{alertname=~"KollaHostThinPool.*"})'
+        exp_samples:
+          - {labels: '{alertname="KollaHostThinPoolSourceUnavailable"}', value: 1}
+      - {eval_time: 8m, expr: 'ALERTS{alertname=~"KollaHostThinPool.*"}', exp_samples: []}
+      - {eval_time: 9m, expr: 'ALERTS{alertname=~"KollaHostThinPool.*"}', exp_samples: []}
+
+  - name: a failing physical disk and a healthy thin pool
+    interval: 1m
+    input_series:
+      - series: 'smartctl_device_critical_warning{host="a",job="host-optional",source="smartctl",device="nvme0"}'
+        values: 8+0x6
+      - series: 'kolla_host_thin_pool_source_up{host="a"}'
+        values: 1+0x6
+      - series: 'kolla_host_thin_pool_present{host="a",pool="nova"}'
+        values: 1+0x6
+      - series: 'kolla_host_thin_pool_data_used_ratio{host="a",pool="nova"}'
+        values: 0+0x6
+      - series: 'kolla_host_thin_pool_metadata_used_ratio{host="a",pool="nova"}'
+        values: 0.01+0x6
+      - series: 'kolla_host_thin_pool_mode_info{host="a",pool="nova",mode="rw"}'
+        values: 1+0x6
+      - series: 'kolla_host_thin_pool_needs_check{host="a",pool="nova"}'
+        values: 0+0x6
+    promql_expr_test:
+      - {eval_time: 6m, expr: 'ALERTS{alertname=~"KollaHostThinPool.*"}', exp_samples: []}

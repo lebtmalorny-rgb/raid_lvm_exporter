@@ -145,19 +145,27 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
-@pytest.mark.parametrize("enabled,network,disk", [
-    (True, True, None), (True, False, None), (False, True, None), (False, False, None),
-    (True, False, True), (True, False, False),
+@pytest.mark.parametrize("enabled,network,disk,thin_pool", [
+    (True, True, None, None), (True, False, None, None),
+    (False, True, None, None), (False, False, None, None),
+    (True, False, True, None), (True, False, False, None),
+    pytest.param(True, False, False, True, id="thin-pool-only"),
+    pytest.param(True, False, True, False, id="host-disables-thin-pool"),
 ])
-def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk):
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk, thin_pool):
     assert install(checkout, "--apply").returncode == 0
     import getpass
     import grp
     custom = tmp_path / "overrides/prometheus-host-exporter"
     (custom / "compute-a").mkdir(parents=True)
-    (custom / "config.yml").write_text("collectors:\n  packages:\n    allowlist: [common]\n  hardware:\n    enabled: false\n" +
-        ("  network:\n    enabled: true\n  ovs:\n    enabled: true\n" if network else ""))
+    common_collectors = {"packages": {"allowlist": ["common"]}, "hardware": {"enabled": False}}
+    if network:
+        common_collectors.update(network={"enabled": True}, ovs={"enabled": True})
     host_collectors = {"packages": {"allowlist": ["host-only"], "enabled": False}}
+    if thin_pool is not None:
+        common_collectors["thin_pool"] = {"enabled": not thin_pool}
+        host_collectors["thin_pool"] = {"enabled": thin_pool}
+    (custom / "config.yml").write_text(yaml.safe_dump({"collectors": common_collectors}))
     if disk is not None:
         host_collectors.update(system={"enabled": False, "required": False},
                                processes={"enabled": False}, disk={"enabled": disk})
@@ -219,10 +227,14 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
         return
     actual = yaml.safe_load((tmp_path / "generated/prometheus-host-exporter/config.yml").read_text())
     assert actual["collectors"]["packages"]["allowlist"] == ["host-only"]
+    if thin_pool is not None:
+        assert actual["collectors"]["thin_pool"]["enabled"] is thin_pool
     assert actual["host"]["nova_name"] == "nova-different"
     assert actual["http"]["listen"] == ("2001:db8::10" if family == "ipv6" else "192.0.2.10")
     service = json.loads((tmp_path / "exporter-service.json").read_text())
     volumes = service["volumes"]
+    snapshot_volume = "/run/kolla-thin-pools:/run/kolla-thin-pools:ro"
+    assert (snapshot_volume in volumes) == (thin_pool is True)
     if disk is None:
         assert "/proc:/host/proc:ro" in volumes
         assert any("/sys:" in v for v in volumes) == network
@@ -231,6 +243,8 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
                     "kolla_logs:/var/log/kolla/"]
         if disk:
             expected.extend(["/proc:/host/proc:ro", "/sys:/host/sys:ro"])
+        if thin_pool:
+            expected.append(snapshot_volume)
         assert sorted(volumes) == sorted(expected)
         assert not service.get("privileged") and not service.get("cap_add") and not service.get("devices")
         assert actual["collectors"]["disk"]["enabled"] is disk

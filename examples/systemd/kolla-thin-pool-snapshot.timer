@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh device-mapper thin-pool status for the Kolla host exporter
+
+[Timer]
+OnBootSec=5s
+OnUnitInactiveSec=30s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

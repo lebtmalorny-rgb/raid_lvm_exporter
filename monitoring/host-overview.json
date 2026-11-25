@@ -1952,6 +1952,315 @@
           "legendFormat": "{{mountpoint}}"
         }
       ]
+    },
+    {
+      "id": 60,
+      "title": "Thin-pool status source",
+      "description": "Shows whether the exporter has a current, readable device-mapper status snapshot.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 248,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_source_up{host=\"$host\"}",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 61,
+      "title": "Thin-pool presence",
+      "description": "Missing indicates that a configured pool was absent from a current snapshot.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 248,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Missing",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Present",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_present{host=\"$host\"} and on (host, job, instance) (kolla_host_thin_pool_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 62,
+      "title": "Thin-pool data usage",
+      "description": "Fraction of data blocks in use in each thin pool.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 256,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_data_used_ratio{host=\"$host\"} and on (host, job, instance, pool) (kolla_host_thin_pool_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_thin_pool_source_up{host=\"$host\"} == 1)",
+          "legendFormat": "{{pool}}"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "title": "Thin-pool metadata usage",
+      "description": "Fraction of metadata blocks in use in each thin pool.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 256,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_metadata_used_ratio{host=\"$host\"} and on (host, job, instance, pool) (kolla_host_thin_pool_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_thin_pool_source_up{host=\"$host\"} == 1)",
+          "legendFormat": "{{pool}}"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "title": "Thin-pool operating mode",
+      "description": "The mode column shows the device-mapper status for each observed pool.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 264,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_mode_info{host=\"$host\"} and on (host, job, instance, pool) (kolla_host_thin_pool_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_thin_pool_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "pool": 0,
+              "mode": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "title": "Thin-pool metadata check flag",
+      "description": "Shows the kernel needs_check flag for pools whose status includes it.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 264,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Clear",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Check required",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_thin_pool_needs_check{host=\"$host\"} and on (host, job, instance, pool) (kolla_host_thin_pool_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_thin_pool_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{pool}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
     }
   ],
   "annotations": {

@@ -24,6 +24,9 @@ DEFAULTS = {
     "disk": {"expected": [], "consumers": []},
     "collectors": {
         "disk": {"enabled": False, "required": False, "interval": 60, "timeout": 5},
+        "thin_pool": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
+                      "snapshot_path": "/run/kolla-thin-pools/status.json", "max_age": 90,
+                      "expected_pools": []},
         "network": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
                     "max_interfaces": 256, "max_bonds": 64},
         "ovs": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
@@ -124,6 +127,17 @@ def validate(data):
     validate_network(c)
     from .disk_config import validate_disk
     validate_disk(c)
+    thin = c["collectors"]["thin_pool"]
+    if thin["enabled"] and not c["host"]["name"].strip():
+        raise ValueError("thin_pool requires an explicit host.name")
+    positive(thin["max_age"], "thin_pool.max_age", 86400)
+    if not isinstance(thin["snapshot_path"], str) or not Path(thin["snapshot_path"]).is_absolute():
+        raise ValueError("thin_pool.snapshot_path must be absolute")
+    pools = thin["expected_pools"]
+    if (not isinstance(pools, list) or len(pools) > 128
+            or any(not isinstance(p, str) or not re.fullmatch(r"[A-Za-z0-9+_.-]{1,127}", p) for p in pools)
+            or len(set(pools)) != len(pools)):
+        raise ValueError("thin_pool.expected_pools must list unique device-mapper names")
     return c
 
 

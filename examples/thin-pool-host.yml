@@ -1,0 +1,7 @@
+# Merge into /etc/kolla/config/prometheus-host-exporter/<inventory_hostname>/config.yml.
+collectors:
+  thin_pool:
+    enabled: true
+    # Optional. Use the complete device-mapper name from dmsetup status.
+    # Without this list the collector still monitors every active thin pool.
+    # expected_pools: [vg_data-pool-tpool]
