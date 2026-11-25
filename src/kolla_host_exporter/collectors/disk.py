@@ -26,8 +26,7 @@ class _UnsupportedDevice(_Unknown):
         super().__init__("unsupported_device")
 
 
-def _mounts(config):
-    path = Path(config["paths"]["proc"]) / "1/mountinfo"
+def read_mount_table(path, config):
     text = read(path, config)
     mounts = {}
     ids = set()
@@ -52,7 +51,7 @@ def _mounts(config):
     return mounts
 
 
-def _find_mount(mounts, path):
+def find_mount(mounts, path):
     target = PurePosixPath(path)
     current_id = None
     selected = ("", "", "no_mount")
@@ -177,7 +176,7 @@ def collect(config, previous=None):
     if not consumers:
         return Result({"items": items})
     try:
-        mounts = _mounts(config)
+        mounts = read_mount_table(Path(config["paths"]["proc"]) / "1/mountinfo", config)
         source_error = None
     except (OSError, ValueError) as exc:
         source_error = _reason(exc, "mountinfo_unavailable")
@@ -186,7 +185,7 @@ def collect(config, previous=None):
     for consumer in consumers:
         point, status, devices, controllers, arrays = "", source_error, [], [], []
         if source_error is None:
-            point, devno, status = _find_mount(mounts, consumer["path"])
+            point, devno, status = find_mount(mounts, consumer["path"])
             if (status in {"mapped", "unsupported_fs"} and "mountpoint" in consumer
                     and point != consumer["mountpoint"]):
                 status = "unexpected_mountpoint"
