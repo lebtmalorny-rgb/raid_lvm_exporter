@@ -1670,6 +1670,288 @@
           "format": "table"
         }
       ]
+    },
+    {
+      "id": 51,
+      "title": "Expected SSDs",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 208,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_disk_expected_info{host=\"$host\"}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "title": "SSD alerts",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 208,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "ALERTS{host=\"$host\",alertname=~\"KollaHostDisk.*\"} or ALERTS{host=\"$host\",alertname=\"KollaHostOptionalSourceDown\",source=\"smartctl\"}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "title": "Consumer paths and backing devices",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 216,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_disk_consumer_info{host=\"$host\",device!~\"nvme[0-9]+\"}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "title": "Consumer topology status",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 216,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_disk_consumer_status{host=\"$host\"}",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "title": "NVMe endurance and available spare",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 224,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "description": "Some firmware fields are optional. With smartctl_exporter 0.12.0 an unsupported field can be emitted as zero.",
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "smartctl_device_percentage_used{job=\"host-optional\",source=\"smartctl\",host=\"$host\"}",
+          "legendFormat": "Endurance used {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "smartctl_device_available_spare{job=\"host-optional\",source=\"smartctl\",host=\"$host\"}",
+          "legendFormat": "Available spare {{device}}"
+        },
+        {
+          "refId": "C",
+          "expr": "smartctl_device_available_spare_threshold{job=\"host-optional\",source=\"smartctl\",host=\"$host\"}",
+          "legendFormat": "Spare threshold {{device}}"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "title": "NVMe media errors and critical warning",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 224,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data",
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(smartctl_device_media_errors{job=\"host-optional\",source=\"smartctl\",host=\"$host\"}[$__rate_interval])",
+          "legendFormat": "New media errors {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "smartctl_device_critical_warning{job=\"host-optional\",source=\"smartctl\",host=\"$host\"}",
+          "legendFormat": "Critical warning bitmask {{device}}"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "title": "Mean time per completed disk operation",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 232,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data",
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_read_time_seconds_total{instance=\"$node_target\"}[$__rate_interval]) / (rate(node_disk_reads_completed_total{instance=\"$node_target\"}[$__rate_interval]) > 0)",
+          "legendFormat": "read {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_disk_write_time_seconds_total{instance=\"$node_target\"}[$__rate_interval]) / (rate(node_disk_writes_completed_total{instance=\"$node_target\"}[$__rate_interval]) > 0)",
+          "legendFormat": "write {{device}}"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "title": "Read-only filesystems",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 232,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_filesystem_readonly{instance=\"$node_target\"} == 1",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "title": "Available filesystem inodes",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 240,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "No data",
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * node_filesystem_files_free{instance=\"$node_target\"} / (node_filesystem_files{instance=\"$node_target\"} > 0)",
+          "legendFormat": "{{mountpoint}}"
+        }
+      ]
     }
   ],
   "annotations": {

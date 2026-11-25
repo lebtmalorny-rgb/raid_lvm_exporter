@@ -1,0 +1,180 @@
+rule_files:
+  - host-exporter.rules.yml
+  - disk.rules.yml
+evaluation_interval: 30s
+tests:
+  - name: one SATA stops reporting, source goes down, then both recover
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="KINGSTON SA400M8120G",serial_number="system"}'
+        values: 1+0x15
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="nova"}'
+        values: 1+0x15
+      - series: 'up{job="host-optional",source="smartctl",instance="a:9633",host="compute"}'
+        values: 1+0x7 0+0x5 1+0x1
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda",model_name="KINGSTON SA400M8120G",serial_number="system"}'
+        values: 1+0x15
+      # smartctl_exporter v0.12.0 testdata/sat-Phison_Driven_SSDs-KINGSTON_SA400M8120G-sda.json
+      # has passed=true and exit_status=4 despite returning 26 ATA attributes.
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 4+0x15
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 1+0x15
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sdb",model_name="SATA",serial_number="nova"}'
+        values: 1 1 stale _x11 1 1
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sdb"}'
+        values: 0 0 stale _x11 0 0
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sdb"}'
+        values: 1 1 stale _x11 1 1
+      # Another inventory host uses the same device name, model and serial.
+      - series: 'up{job="host-optional",source="smartctl",instance="b:9633",host="other"}'
+        values: 1+0x15
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="b:9633",host="other",device="sdb",model_name="SATA",serial_number="nova"}'
+        values: 1+0x15
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="b:9633",host="other",device="sdb"}'
+        values: 0+0x15
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="b:9633",host="other",device="sdb"}'
+        values: 1+0x15
+    alert_rule_test:
+      - {eval_time: 6m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - eval_time: 7m
+        alertname: KollaHostDiskSmartDataMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, host: compute, model_name: SATA, serial_number: nova}
+            exp_annotations: {summary: 'Нет данных SMART по ожидаемому SSD SATA (nova) на compute'}
+      - {eval_time: 8m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - {eval_time: 13m, alertname: KollaHostDiskSmartTargetMissing, exp_alerts: []}
+      - eval_time: 13m
+        alertname: KollaHostOptionalSourceDown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: host-optional, source: smartctl, instance: 'a:9633', host: compute}
+            exp_annotations: {summary: Configured optional endpoint unavailable}
+      - {eval_time: 14m, alertname: KollaHostOptionalSourceDown, exp_alerts: []}
+      - {eval_time: 14m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - {eval_time: 14m, alertname: KollaHostDiskSmartHealthFailed, exp_alerts: []}
+    promql_expr_test:
+      - eval_time: 14m
+        expr: 'count by (host) (kolla_host_disk:smart_readable)'
+        exp_samples:
+          - {labels: '{host="compute"}', value: 2}
+
+  - name: disk replaced at the same path and expected identity updated
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="old"}'
+        values: 1+0x5 stale
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="new"}'
+        values: _x6 1+0x7
+      - series: 'up{job="host-optional",source="smartctl",instance="a:9633",host="compute"}'
+        values: 1+0x13
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda",model_name="SATA",serial_number="new"}'
+        values: 1+0x13
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 0+0x13
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 1+0x13
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KollaHostDiskSmartDataMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, host: compute, model_name: SATA, serial_number: old}
+            exp_annotations: {summary: 'Нет данных SMART по ожидаемому SSD SATA (old) на compute'}
+      - {eval_time: 6m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - {eval_time: 12m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+
+  - name: ambiguous status and failed command followed by confirmed SATA failure
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="boot"}'
+        values: 1+0x18
+      - series: 'up{job="host-optional",source="smartctl",instance="a:9633",host="compute"}'
+        values: 1+0x13 0 1+0x3
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda",model_name="SATA",serial_number="boot"}'
+        values: 1+0x18
+      # Bit 2 signals a failed command/checksum and no positive status is available.
+      # Later, zero status alone can mean absent smart_status.passed.
+      # 72 combines DISK FAILING and error history.
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 4+0x5 0+0x5 72+0x2 64+0x3
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="a:9633",host="compute",device="sda"}'
+        values: 0+0x14 1+0x3
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: KollaHostDiskSmartDataMissing
+        exp_alerts: &boot_missing
+          - exp_labels: {severity: warning, host: compute, model_name: SATA, serial_number: boot}
+            exp_annotations: {summary: 'Нет данных SMART по ожидаемому SSD SATA (boot) на compute'}
+      - {eval_time: 11m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: *boot_missing}
+      - {eval_time: 11m, alertname: KollaHostDiskSmartHealthFailed, exp_alerts: []}
+      - {eval_time: 13m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - eval_time: 13m
+        alertname: KollaHostDiskSmartHealthFailed
+        exp_alerts:
+          - exp_labels: {severity: critical, host: compute, device: sda, model_name: SATA, serial_number: boot}
+            exp_annotations: {summary: 'Критическое состояние SSD compute/sda. Потребитель неизвестен'}
+      - {eval_time: 14m, alertname: KollaHostDiskSmartHealthFailed, exp_alerts: []}
+      - {eval_time: 18m, alertname: KollaHostDiskSmartHealthFailed, exp_alerts: []}
+      - {eval_time: 18m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+
+  - name: NVMe warning identifies consumers of the controller including an LVM volume
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="control",model_name="NVMe",serial_number="db"}'
+        values: 1+0x7
+      - series: 'up{job="host-optional",source="smartctl",instance="c:9633",host="control"}'
+        values: 1+0x7
+      - series: 'smartctl_device{job="host-optional",source="smartctl",instance="c:9633",host="control",device="nvme0",model_name="NVMe",serial_number="db",interface="nvme"}'
+        values: 1+0x7
+      - series: 'smartctl_device_smart_status{job="host-optional",source="smartctl",instance="c:9633",host="control",device="nvme0"}'
+        values: 1+0x7
+      - series: 'smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl",instance="c:9633",host="control",device="nvme0"}'
+        values: 0+0x7
+      - series: 'smartctl_device_critical_warning{job="host-optional",source="smartctl",instance="c:9633",host="control",device="nvme0"}'
+        values: 4+0x3 0+0x3
+      - series: 'kolla_host_disk_consumer_info{host="control",consumer="mariadb",mountpoint="/db",device="nvme0"}'
+        values: 1+0x7
+      - series: 'kolla_host_disk_consumer_info{host="control",consumer="mariadb",mountpoint="/db",device="nvme0n1"}'
+        values: 1+0x7
+      - series: 'kolla_host_disk_consumer_info{host="control",consumer="os",mountpoint="/",device="nvme0"}'
+        values: 1+0x7
+      - series: 'kolla_host_disk_consumer_info{host="other",consumer="nova",mountpoint="/instances",device="nvme0"}'
+        values: 1+0x7
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: KollaHostDiskSmartHealthFailed
+        exp_alerts:
+          - exp_labels: {severity: critical, host: control, device: nvme0, model_name: NVMe, serial_number: db, consumer: mariadb, mountpoint: /db}
+            exp_annotations: {summary: 'Критическое состояние SSD control/nvme0. Потребитель mariadb, ФС /db'}
+          - exp_labels: {severity: critical, host: control, device: nvme0, model_name: NVMe, serial_number: db, consumer: os, mountpoint: /}
+            exp_annotations: {summary: 'Критическое состояние SSD control/nvme0. Потребитель os, ФС /'}
+      - {eval_time: 2m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - {eval_time: 4m, alertname: KollaHostDiskSmartHealthFailed, exp_alerts: []}
+
+  - name: SMART target removed and subsequently restored, another optional source stays up
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="os"}'
+        values: 1+0x14
+      - series: 'kolla_host_disk_expected_info{host="compute",model_name="SATA",serial_number="logs"}'
+        values: 1+0x14
+      - series: 'up{job="host-optional",source="smartctl",instance="a:9633",host="compute"}'
+        values: 1 stale _x5 0+0x6 1
+      - series: 'up{job="host-optional",source="multipath",instance="a:9911",host="compute"}'
+        values: 1+0x14
+    alert_rule_test:
+      - {eval_time: 5m, alertname: KollaHostDiskSmartTargetMissing, exp_alerts: []}
+      - eval_time: 6m
+        alertname: KollaHostDiskSmartTargetMissing
+        exp_alerts:
+          - exp_labels: {severity: warning, host: compute}
+            exp_annotations: {summary: 'Для ожидаемых SSD на compute отсутствует цель опроса SMART'}
+      - {eval_time: 6m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - {eval_time: 6m, alertname: KollaHostOptionalSourceDown, exp_alerts: []}
+      - {eval_time: 7m, alertname: KollaHostDiskSmartTargetMissing, exp_alerts: []}
+      - {eval_time: 12m, alertname: KollaHostDiskSmartDataMissing, exp_alerts: []}
+      - eval_time: 12m
+        alertname: KollaHostOptionalSourceDown
+        exp_alerts:
+          - exp_labels: {severity: warning, job: host-optional, source: smartctl, instance: 'a:9633', host: compute}
+            exp_annotations: {summary: Configured optional endpoint unavailable}
+      - {eval_time: 14m, alertname: KollaHostOptionalSourceDown, exp_alerts: []}

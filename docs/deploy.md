@@ -47,6 +47,8 @@ hypervisor_hostname; при отличающихся именах/instance label
 
 ## Метрики и dashboard
 
+Для узлов compute и control с локальными SSD есть [профиль дисковой диагностики](disk-diagnostics.md).
+
 ```sh
 sudo install -d /etc/kolla/config/prometheus/prometheus.yml.d
 sudo install -d /etc/kolla/config/prometheus/extras/host-exporter

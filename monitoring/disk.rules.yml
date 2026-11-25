@@ -1,0 +1,83 @@
+groups:
+  - name: kolla-host-disk
+    interval: 30s
+    rules:
+      - record: kolla_host_disk:expected
+        expr: |
+          max by (host, model_name, serial_number) (kolla_host_disk_expected_info == 1)
+
+      - record: kolla_host_disk:smart_target_up
+        expr: |
+          min by (host) (up{job="host-optional",source="smartctl"})
+
+      # v0.12.0 drops the device on a rejected poll once --smartctl.interval
+      # expires. There is no per-device last-read timestamp in this release.
+      - record: kolla_host_disk:smart_device
+        expr: |
+          max by (host, instance, device, model_name, serial_number) (
+            smartctl_device{job="host-optional",source="smartctl"} == 1
+          )
+          and on (host, instance) (up{job="host-optional",source="smartctl"} == 1)
+          and on (host, model_name, serial_number) kolla_host_disk:expected
+
+      # smartctl exit bit 3 explicitly reports DISK FAILING, even when
+      # another bit is set. NVMe can independently report a warning mask.
+      - record: kolla_host_disk:smart_failed
+        expr: |
+          max by (host, device, model_name, serial_number) (
+            kolla_host_disk:smart_device and on (host, instance, device) (
+              floor(smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl"} / 8) % 2 == 1
+              or smartctl_device_critical_warning{job="host-optional",source="smartctl"} > 0
+            )
+          )
+
+      # With a positive health result, bit 2 can describe another failed
+      # command (e.g. reading an ATA log). Bits 0/1 mean parse/open failed.
+      # v0.12.0 exports 0 for absent smart_status.passed as well as false.
+      # A corroborated failure is itself a readable health result.
+      - record: kolla_host_disk:smart_readable
+        expr: |
+          max by (host, device, model_name, serial_number) (
+            kolla_host_disk:smart_device
+            and on (host, instance, device) (
+              smartctl_device_smart_status{job="host-optional",source="smartctl"} == 1
+            )
+            and on (host, instance, device) (
+              smartctl_device_smartctl_exit_status{job="host-optional",source="smartctl"} % 4 == 0
+            )
+          ) or kolla_host_disk:smart_failed
+
+      - alert: KollaHostDiskSmartTargetMissing
+        expr: |
+          group by (host) (kolla_host_disk:expected)
+          unless on (host) kolla_host_disk:smart_target_up
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Для ожидаемых SSD на {{ $labels.host }} отсутствует цель опроса SMART'
+
+      - alert: KollaHostDiskSmartDataMissing
+        expr: |
+          (kolla_host_disk:expected unless on (host, model_name, serial_number) kolla_host_disk:smart_readable)
+          and on (host) (kolla_host_disk:smart_target_up == 1)
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Нет данных SMART по ожидаемому SSD {{ $labels.model_name }} ({{ $labels.serial_number }}) на {{ $labels.host }}'
+
+      # Only attach a mount when the block name identifies one failed drive.
+      # The fallback also covers unavailable topology and unconfigured consumers.
+      - alert: KollaHostDiskSmartHealthFailed
+        expr: |
+          (
+            max by (host, device, consumer, mountpoint) (kolla_host_disk_consumer_info == 1)
+            * on (host, device) group_left (model_name, serial_number)
+            (
+              kolla_host_disk:smart_failed
+              and on (host, device) (count by (host, device) (kolla_host_disk:smart_failed) == 1)
+            )
+          ) or on (host, device, model_name, serial_number) kolla_host_disk:smart_failed
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: 'Критическое состояние SSD {{ $labels.host }}/{{ $labels.device }}. {{ if $labels.consumer }}Потребитель {{ $labels.consumer }}, ФС {{ $labels.mountpoint }}{{ else }}Потребитель неизвестен{{ end }}'

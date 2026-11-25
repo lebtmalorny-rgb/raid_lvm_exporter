@@ -33,7 +33,7 @@ index ee5602a..7e3f67a 100644
 +[prometheus-host-exporter:children]
 +compute
 diff --git a/ansible/roles/prometheus/defaults/main.yml b/ansible/roles/prometheus/defaults/main.yml
-index cbb7d05..16fb336 100644
+index cbb7d05..d6c80f7 100644
 --- a/ansible/roles/prometheus/defaults/main.yml
 +++ b/ansible/roles/prometheus/defaults/main.yml
 @@ -1,5 +1,29 @@
@@ -66,7 +66,7 @@ index cbb7d05..16fb336 100644
    prometheus-server:
      container_name: prometheus_server
      group: prometheus
-@@ -497,3 +521,71 @@ prometheus_node_exporter_cmdline_extras: ""
+@@ -497,3 +521,73 @@ prometheus_node_exporter_cmdline_extras: ""
  prometheus_openstack_exporter_cmdline_extras: ""
  
  prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_alertmanager_port }}"
@@ -110,12 +110,14 @@ index cbb7d05..16fb336 100644
 +      'kolla_logs:/var/log/kolla/']
 +     + (['/proc:/host/proc:ro'] if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('system', {}).get('enabled', true) or
-+        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('processes', {}).get('enabled', true) else [])
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('processes', {}).get('enabled', true) or
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('disk', {}).get('enabled', false) else [])
 +     + (['/etc/hostname:/host/etc/hostname:ro', '/etc/os-release:/host/etc/os-release:ro', '/etc/machine-id:/host/etc/machine-id:ro'] if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('system', {}).get('enabled', true) else [])
 +     + (['/sys:/host/sys:ro'] if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('hardware', {}).get('enabled', true) or
-+        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('network', {}).get('enabled', false) else [])
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('network', {}).get('enabled', false) or
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('disk', {}).get('enabled', false) else [])
 +     + ((['/var/lib/dpkg:/host/var/lib/dpkg:ro'] if ansible_facts.os_family == 'Debian' else
 +         [prometheus_host_exporter_rpm_database ~ ':/host/var/lib/rpm:ro']) if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('packages', {}).get('enabled', true) else [])

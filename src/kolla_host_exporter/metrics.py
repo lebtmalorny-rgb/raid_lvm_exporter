@@ -73,6 +73,9 @@ def render(config, snapshot):
 
     from .network_metrics import emit_network_metrics
     emit_network_metrics(metric, config, entries, snapshot['generated_at'])
+    if config["collectors"]["disk"]["enabled"]:
+        from .disk_metrics import emit_disk_metrics
+        emit_disk_metrics(metric, config["disk"], entries["disk"])
 
     class SnapshotCollector:
         def collect(self):

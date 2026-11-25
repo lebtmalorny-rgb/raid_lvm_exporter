@@ -145,9 +145,11 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
-@pytest.mark.parametrize("enabled", [True, False])
-@pytest.mark.parametrize("network", [True, False])
-def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network):
+@pytest.mark.parametrize("enabled,network,disk", [
+    (True, True, None), (True, False, None), (False, True, None), (False, False, None),
+    (True, False, True), (True, False, False),
+])
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk):
     assert install(checkout, "--apply").returncode == 0
     import getpass
     import grp
@@ -155,14 +157,19 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     (custom / "compute-a").mkdir(parents=True)
     (custom / "config.yml").write_text("collectors:\n  packages:\n    allowlist: [common]\n  hardware:\n    enabled: false\n" +
         ("  network:\n    enabled: true\n  ovs:\n    enabled: true\n" if network else ""))
-    (custom / "compute-a/config.yml").write_text("host:\n  nova_name: nova-different\ncollectors:\n  packages:\n    allowlist: [host-only]\n    enabled: false\n")
+    host_collectors = {"packages": {"allowlist": ["host-only"], "enabled": False}}
+    if disk is not None:
+        host_collectors.update(system={"enabled": False, "required": False},
+                               processes={"enabled": False}, disk={"enabled": disk})
+    (custom / "compute-a/config.yml").write_text(yaml.safe_dump({
+        "host": {"nova_name": "nova-different"}, "collectors": host_collectors}))
     disabled = ["server", "node_exporter", "mysqld_exporter", "memcached_exporter", "cadvisor",
                 "alertmanager", "openstack_exporter", "elasticsearch_exporter", "blackbox_exporter", "libvirt_exporter"]
     variables = yaml.safe_load((checkout / "ansible/group_vars/all.yml").read_text())
     variables.update({"enable_prometheus_" + name: False for name in disabled})
     variables.update({
         "enable_prometheus_host_exporter": enabled, "prometheus_host_exporter_port": 9188,
-        "prometheus_host_exporter_runtime_proxy_enabled": enabled,
+        "prometheus_host_exporter_runtime_proxy_enabled": enabled and disk is None,
         "enable_haproxy": False, "enable_grafana": False, "enable_skyline": False,
         "api_interface": "eth0", "api_address_family": family,
         "fixture_facts": {"hostname": "os-different", "os_family": "Debian",
@@ -190,8 +197,9 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     play = tmp_path / "play.yml"
     play.write_text(yaml.safe_dump([{"hosts": "all", "gather_facts": False,
         "pre_tasks": [{"set_fact": {"ansible_facts": "{{ fixture_facts }}"}}],
-        "roles": ["prometheus"], "tasks": [{"copy": {"content": "{{ prometheus_host_exporter_default_volumes | to_json }}",
-                                                      "dest": str(tmp_path / "volumes.json")}},
+        "roles": ["prometheus"], "tasks": [
+            {"copy": {"content": "{{ prometheus_services['prometheus-host-exporter'] | to_json }}",
+                      "dest": str(tmp_path / "exporter-service.json")}},
             {"copy": {"content": "{{ prometheus_services.get('prometheus-host-network-reader', {}) | to_json }}",
                       "dest": str(tmp_path / "reader-service.json")}}]}]))
     env = os.environ.copy()
@@ -210,14 +218,24 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
         assert not (tmp_path / "generated/prometheus-host-network-reader").exists()
         return
     actual = yaml.safe_load((tmp_path / "generated/prometheus-host-exporter/config.yml").read_text())
-    from kolla_host_exporter.config import validate
-    validate(actual)
     assert actual["collectors"]["packages"]["allowlist"] == ["host-only"]
     assert actual["host"]["nova_name"] == "nova-different"
     assert actual["http"]["listen"] == ("2001:db8::10" if family == "ipv6" else "192.0.2.10")
-    volumes = json.loads((tmp_path / "volumes.json").read_text())
-    assert "/proc:/host/proc:ro" in volumes
-    assert any("/sys:" in v for v in volumes) == network
+    service = json.loads((tmp_path / "exporter-service.json").read_text())
+    volumes = service["volumes"]
+    if disk is None:
+        assert "/proc:/host/proc:ro" in volumes
+        assert any("/sys:" in v for v in volumes) == network
+    else:
+        expected = [str(tmp_path / "generated/prometheus-host-exporter") + "/:/var/lib/kolla/config_files/:ro",
+                    "kolla_logs:/var/log/kolla/"]
+        if disk:
+            expected.extend(["/proc:/host/proc:ro", "/sys:/host/sys:ro"])
+        assert sorted(volumes) == sorted(expected)
+        assert not service.get("privileged") and not service.get("cap_add") and not service.get("devices")
+        assert actual["collectors"]["disk"]["enabled"] is disk
+    from kolla_host_exporter.config import validate
+    validate(actual)
     assert not any("/var/lib/dpkg:" in v for v in volumes)
     assert not any("docker.sock" in v or "podman.sock" in v for v in volumes)
     reader = tmp_path / "generated/prometheus-host-network-reader/config.json"

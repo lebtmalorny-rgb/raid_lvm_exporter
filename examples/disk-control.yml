@@ -1,0 +1,12 @@
+# Host override for a control node. Supply the real host-side data directory.
+collectors:
+  disk:
+    enabled: true
+disk:
+  expected:
+    - {model_name: "Example NVMe SSD", serial_number: "EXAMPLE-CONTROL-01"}
+  consumers:
+    - {name: os, path: /}
+    - {name: mariadb, path: /var/lib/docker/volumes/mariadb/_data}
+    # If findmnt shows a dedicated /var/lib/docker mount, add mountpoint: /var/lib/docker
+    # to the mariadb entry to catch fallback to the root filesystem.

@@ -1,5 +1,5 @@
 {
-  "exporter": "0.1.0",
+  "exporter": "0.3.0",
   "integration_branch": "stable/2025.1",
   "upstream": {
     "kolla": {

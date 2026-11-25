@@ -97,6 +97,16 @@ Fixtures синтетические, не выгрузка с реального
 [IPMI](https://github.com/prometheus-community/ipmi_exporter/blob/v1.10.1/docs/metrics.md),
 [SMART](https://github.com/prometheus-community/smartctl_exporter/blob/v0.12.0/metrics.go).
 
+## Дисковая диагностика 0.3.0
+
+| Метрика host exporter | Метки помимо `host` | Значение |
+|---|---|---|
+| `kolla_host_disk_expected_info` | `model_name, serial_number` | 1 для каждого ожидаемого SSD из конфигурации узла, включая периоды недоступности Linux-топологии |
+| `kolla_host_disk_consumer_info` | `consumer, mountpoint, device` | 1 для актуальной связи с локальным устройством. Для NVMe дополнительно публикуется имя контроллера для сопоставления со SMART |
+| `kolla_host_disk_consumer_status` | `consumer, status` | 1 для текущего результата поиска. `mapped` означает успешную привязку, `unavailable` — отсутствие актуального снимка |
+
+Источники SMART и Node сохраняют свои исходные метрики. [Профиль SSD и правила оповещения](disk-diagnostics.md).
+
 ## Network extension 0.2.0
 
 `kolla_host_network_*` — выбранные interfaces, intent, source quality и состояние.

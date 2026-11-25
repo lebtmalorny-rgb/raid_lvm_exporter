@@ -1,0 +1,11 @@
+# Verify both the SSD identity and the host path backing Nova instances.
+# This example uses the Docker named volume nova_compute with the default data root.
+collectors:
+  disk:
+    enabled: true
+disk:
+  expected:
+    - {model_name: "Example SATA SSD", serial_number: "EXAMPLE-COMPUTE-01"}
+  consumers:
+    - {name: os, path: /}
+    - {name: nova-instances, path: /var/lib/docker/volumes/nova_compute/_data/instances}

@@ -37,4 +37,14 @@ label `source` и контроль доступности. Универсаль�
 
 Если endpoint требует TLS/auth, создайте отдельный job с `scheme`, `tls_config`,
 `authorization.credentials_file`; secrets доставляются через Prometheus extras.
+Для [профиля SSD](../../docs/disk-diagnostics.md) удалите этот target из обычного
+HTTP file_sd и сохраните метки `host=<inventory_hostname>`, `source=smartctl`.
+В отдельном SMART job добавьте target relabeling, чтобы к нему применились общие правила:
+
+```yaml
+relabel_configs:
+  - target_label: job
+    replacement: host-optional
+```
+
 Не помещайте пароли в labels. Область допустимых targets ограничьте monitoring сетью.

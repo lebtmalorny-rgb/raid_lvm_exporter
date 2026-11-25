@@ -21,7 +21,9 @@ DEFAULTS = {
                "max_snapshot_bytes": 8388608, "max_response_bytes": 4194304,
                "max_page_size": 500},
     "network": {"interfaces": [], "expected_interfaces": [], "expected_bonds": []},
+    "disk": {"expected": [], "consumers": []},
     "collectors": {
+        "disk": {"enabled": False, "required": False, "interval": 60, "timeout": 5},
         "network": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
                     "max_interfaces": 256, "max_bonds": 64},
         "ovs": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
@@ -120,6 +122,8 @@ def validate(data):
         raise ValueError("runtime socket must be absolute")
     from .network_config import validate_network
     validate_network(c)
+    from .disk_config import validate_disk
+    validate_disk(c)
     return c
 
 
