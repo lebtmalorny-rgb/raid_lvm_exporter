@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+if [[ ${1:-} == disk ]]; then
+    shift
+    exec "${PYTHON:-python3}" "$project_dir/tools/disk_acceptance.py" "$@"
+fi
 exec "${PYTHON:-$project_dir/.venv/bin/python}" "$project_dir/tools/acceptance.py" "$@"

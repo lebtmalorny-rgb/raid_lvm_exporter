@@ -23,7 +23,8 @@ Collectors optional; комплект включает два Kolla-образа
 
 Для одиночных SSD на compute и control доступен профиль дисковой диагностики.
 Он связывает локальные диски с путями сервисов и обнаруживает потерю SMART по
-ожидаемому SSD. [Настройка и проверка](docs/disk-diagnostics.md).
+ожидаемому SSD. В комплекте 0.3.0-r2 команда `tools/acceptance.sh disk` сверяет
+реальный путь сервиса и диски Linux с данными Prometheus. [Настройка](docs/disk-diagnostics.md) · [Приёмка SSD](docs/acceptance.md#приёмка-ssd-на-compute-или-control).
 
 Начало работы на build/deploy машине с Python 3.10–3.12, Git и Docker:
 
