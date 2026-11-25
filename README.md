@@ -21,6 +21,9 @@
 [согласованный проект](docs/superpowers/specs/2026-10-29-network-diagnostics-design.md).
 Collectors optional; комплект включает два Kolla-образа, network dashboard и rules.
 
+Для одиночных SSD на compute и control описаны источники SMART, привязка диска к
+сервисам и условия оповещения при потере данных. [Проект дисковой диагностики](docs/superpowers/specs/2026-11-25-disk-diagnostics-design.md).
+
 Начало работы на build/deploy машине с Python 3.10–3.12, Git и Docker:
 
 ```sh
