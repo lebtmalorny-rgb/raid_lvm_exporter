@@ -2261,6 +2261,482 @@
           "values": false
         }
       }
+    },
+    {
+      "id": 66,
+      "title": "MD status source",
+      "description": "Availability of the Linux MD inventory on the selected host.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 272,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Available",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_source_up{host=\"$host\"}",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{host}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 67,
+      "title": "MD array presence",
+      "description": "A missing configured array was absent from a readable inventory.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 272,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Missing",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Present",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_present{host=\"$host\"} and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{array}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 68,
+      "title": "MD array level and state",
+      "description": "RAID level and operating state reported by the kernel.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 280,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_array_info{host=\"$host\"} and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "array": 0,
+              "level": 1,
+              "state": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "title": "MD degraded slots",
+      "description": "Number of unavailable RAID slots in each observed array.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 280,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_degraded_disks{host=\"$host\"} and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{array}}"
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 70,
+      "title": "MD sync action",
+      "description": "Current kernel synchronization action for each array.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 288,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_sync_action_info{host=\"$host\"} and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "array": 0,
+              "action": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "title": "MD sync progress",
+      "description": "Completed fraction reported by the kernel during an active synchronization operation.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 288,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable",
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_sync_completed_ratio{host=\"$host\"} and on (host, job, instance, array) (kolla_host_mdraid_sync_action_info{host=\"$host\",action=~\"recover|resync|reshape|check|repair\"} == 1) and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "legendFormat": "{{array}}"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "title": "MD member devices",
+      "description": "Current devices and their kernel-reported member states.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 296,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_mdraid_member_info{host=\"$host\"} and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "array": 0,
+              "device": 1,
+              "state": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "title": "Consumers and backing MD arrays",
+      "description": "Current service paths, mountpoints and backing arrays observed by the disk collector.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 304,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_disk_consumer_mdraid_info{host=\"$host\"} and on (host, job, instance, consumer) (kolla_host_disk_consumer_status{host=\"$host\",status=~\"mapped|unsupported_device\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "consumer": 0,
+              "mountpoint": 1,
+              "array": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "title": "Consumers on degraded MD arrays",
+      "description": "Configured service paths mapped to an array with degraded slots. Service availability requires separate checks.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "$datasource"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 304,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unknown / unavailable"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kolla_host_disk_consumer_mdraid_info{host=\"$host\"} and on (host, job, instance, consumer) (kolla_host_disk_consumer_status{host=\"$host\",status=~\"mapped|unsupported_device\"} == 1) and on (host, job, instance, array) (kolla_host_mdraid_degraded_disks{host=\"$host\"} > 0) and on (host, job, instance, array) (kolla_host_mdraid_present{host=\"$host\"} == 1) and on (host, job, instance) (kolla_host_mdraid_source_up{host=\"$host\"} == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Value": true,
+              "__name__": true,
+              "host": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "consumer": 0,
+              "mountpoint": 1,
+              "array": 2
+            }
+          }
+        }
+      ]
     }
   ],
   "annotations": {

@@ -8,11 +8,14 @@ def emit_disk_metrics(metric, disk, entry):
     items = {row["name"]: row for row in entry["data"].get("items", [])} if current else {}
     states = []
     bindings = []
+    arrays = []
     for consumer in disk["consumers"]:
         name = consumer["name"]
         row = items.get(name, {})
         status = row.get("status", "unavailable")
         states.append(([name, status], 1))
+        if status in {"mapped", "unsupported_device"}:
+            arrays.extend(([name, row["mountpoint"], array], 1) for array in row.get("arrays", []))
         if status != "mapped":
             continue
         # Linux namespace and controller numbers can differ.
@@ -22,3 +25,5 @@ def emit_disk_metrics(metric, disk, entry):
            states, ["consumer", "status"])
     metric("disk_consumer_info", "Current local backing device or NVMe controller for a consumer",
            bindings, ["consumer", "mountpoint", "device"])
+    metric("disk_consumer_mdraid_info", "Kernel md array backing a configured consumer path",
+           arrays, ["consumer", "mountpoint", "array"])

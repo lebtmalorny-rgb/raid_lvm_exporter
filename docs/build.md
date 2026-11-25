@@ -19,8 +19,8 @@ Bootstrap создаёт `.venv`, скачивает точные revisions в `
 
 ```sh
 mkdir -p artifacts/build
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.4.0 --threads 1 --logs-dir artifacts/build
-docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.4.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.5.0 --threads 1 --logs-dir artifacts/build
+docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.5.0
 ```
 
 Также опубликуйте `prometheus-host-network-reader` с тем же тегом. Wrapper строит
@@ -72,7 +72,7 @@ location = /srv/kolla-offline/additions
 ```
 
 ```sh
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.4.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.5.0
 ```
 
 Python install использует `--no-index`; Docker build всё ещё требует локальных

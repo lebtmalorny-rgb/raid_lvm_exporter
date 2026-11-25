@@ -6,7 +6,8 @@ recursive-include integration *.py *.json *.patch
 recursive-include monitoring *.yml *.json *.cfg *.md *.example
 recursive-include examples *.yml *.j2 *.service *.timer multinode
 recursive-include tools *.sh *.py
-recursive-include tests *.py *.txt *.md
+include tools/mdraid_lab/lab.Dockerfile
+recursive-include tests *.py *.txt *.md *.jsonl
 prune vendor-references
 prune artifacts
 prune .cache

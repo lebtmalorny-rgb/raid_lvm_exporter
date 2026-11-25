@@ -118,3 +118,18 @@ def test_shipped_profiles_and_host_dashboard():
                    "kolla_host_disk_consumer_status", "smartctl_device_percentage_used",
                    "smartctl_device_media_errors", "smartctl_device_available_spare"):
         assert any(series in expr and 'host="$host"' in expr for expr in exprs)
+
+
+@pytest.mark.parametrize("status", ["mapped", "unsupported_device"])
+def test_mdraid_consumer_binding_expires_with_disk_observation(status):
+    config = validate(PROFILE)
+    store = SnapshotStore(config)
+    store.update("disk", Result({"items": [{"name": "mariadb", "mountpoint": "/srv",
+                 "devices": ["sda"] if status == "mapped" else [], "arrays": ["md0"],
+                 "status": status}]}), now=100)
+    binding = ("kolla_host_disk_consumer_mdraid_info",
+               {"host": "control-a", "consumer": "mariadb", "mountpoint": "/srv", "array": "md0"}, 1)
+    assert binding in samples(config, store)
+    assert binding not in samples(config, store, at=1000)
+    store.fail("disk", "io", now=101)
+    assert binding not in samples(config, store, at=102)

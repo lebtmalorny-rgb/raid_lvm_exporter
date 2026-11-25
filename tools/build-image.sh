@@ -10,6 +10,6 @@ trap 'rm -f -- "$build_config"' EXIT
 cat > "$build_config" <<EOF
 [prometheus-host-exporter]
 type = local
-location = $project_dir/dist/kolla_host_exporter-0.4.0.tar.gz
+location = $project_dir/dist/kolla_host_exporter-0.5.0.tar.gz
 EOF
 "$kolla_build" --config-file "$build_config" --docker-dir "$project_dir/kolla/docker" "$@" '^prometheus-host-(exporter|network-reader)$'

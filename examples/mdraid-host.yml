@@ -1,0 +1,11 @@
+# Host override. Replace md0 with the observed kernel name and use the actual host path.
+collectors:
+  mdraid:
+    enabled: true
+    expected_arrays: [md0]
+  disk:
+    enabled: true
+disk:
+  consumers:
+    - name: nova-instances
+      path: /var/lib/docker/volumes/nova_compute/_data/instances

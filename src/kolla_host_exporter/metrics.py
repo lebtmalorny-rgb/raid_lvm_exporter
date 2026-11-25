@@ -76,6 +76,9 @@ def render(config, snapshot):
     if config["collectors"]["disk"]["enabled"]:
         from .disk_metrics import emit_disk_metrics
         emit_disk_metrics(metric, config["disk"], entries["disk"])
+    if config["collectors"]["mdraid"]["enabled"]:
+        from .mdraid_metrics import emit_mdraid_metrics
+        emit_mdraid_metrics(metric, entries["mdraid"], config["collectors"]["mdraid"]["expected_arrays"])
     if config["collectors"]["thin_pool"]["enabled"]:
         from .thin_pool_metrics import emit_thin_pool_metrics
         emit_thin_pool_metrics(metric, entries["thin_pool"], config["collectors"]["thin_pool"]["expected_pools"])

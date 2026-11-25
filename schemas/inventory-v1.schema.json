@@ -52,6 +52,20 @@
               }
             }
           ]
+        },
+        "mdraid": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/entry"
+            },
+            {
+              "properties": {
+                "data": {
+                  "$ref": "#/$defs/mdraidData"
+                }
+              }
+            }
+          ]
         }
       }
     }
@@ -227,6 +241,114 @@
           }
         }
       ]
+    },
+    "mdraidData": {
+      "anyOf": [
+        {
+          "type": "object",
+          "maxProperties": 0
+        },
+        {
+          "type": "object",
+          "required": [
+            "source",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "ok",
+                "stale",
+                "pending",
+                "collector_error",
+                "size_limit",
+                "record_limit",
+                "invalid",
+                "unreadable"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "$ref": "#/$defs/mdraidArray"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "source": {
+                "const": "ok"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mdraidArray": {
+      "type": "object",
+      "required": [
+        "array",
+        "level",
+        "state",
+        "members"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "array": {
+          "type": "string",
+          "pattern": "^md(?:[0-9]{1,10}|_[A-Za-z0-9+_.-]{1,28})$"
+        },
+        "level": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "state": {
+          "type": "string"
+        },
+        "degraded_disks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sync_action": {
+          "type": "string"
+        },
+        "sync_completed_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "members": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "type": "object",
+            "required": [
+              "device",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "device": {
+                "type": "string",
+                "maxLength": 127
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 512
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

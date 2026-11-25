@@ -1,0 +1,97 @@
+rule_files: [mdraid.rules.yml]
+evaluation_interval: 30s
+tests:
+  - name: an empty slot degrades RAID1 even after the failed member was removed
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_mdraid_source_up{host="compute-01"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_present{host="compute-01",array="md0"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_member_info{host="compute-01",array="md0",device="sda1",state="in_sync"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_degraded_disks{host="compute-01",array="md0"}'
+        values: '0 1 1 1 1 0'
+      - series: 'kolla_host_mdraid_sync_action_info{host="compute-01",array="md0",action="recover"}'
+        values: '_ _ _ 1 1 stale'
+      - series: 'kolla_host_mdraid_sync_completed_ratio{host="compute-01",array="md0"}'
+        values: '_ _ _ 0.18 0.74 stale'
+    alert_rule_test:
+      - {eval_time: 1m, alertname: KollaHostMdraidDegraded, exp_alerts: []}
+      - eval_time: 2m
+        alertname: KollaHostMdraidDegraded
+        exp_alerts: &degraded
+          - exp_labels: {host: compute-01, array: md0, severity: critical}
+            exp_annotations: {summary: 'MD array compute-01/md0 has 1 degraded slot(s)'}
+      - eval_time: 4m
+        alertname: KollaHostMdraidDegraded
+        exp_alerts: *degraded
+      - eval_time: 4m
+        alertname: KollaHostMdraidRecovering
+        exp_alerts:
+          - exp_labels: {host: compute-01, array: md0, action: recover, severity: info}
+            exp_annotations: {summary: 'MD array compute-01/md0 is running recover'}
+    promql_expr_test:
+      - {eval_time: 5m, expr: 'ALERTS{alertname=~"KollaHostMdraid.*"}', exp_samples: []}
+
+  - name: a missing expected array and an unreadable source on the same endpoint
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_mdraid_source_up{host="control-01",job="local",instance="a"}'
+        values: '1 1 0 0 stale 1'
+      - series: 'kolla_host_mdraid_present{host="control-01",job="local",instance="a",array="md1"}'
+        values: '0+0x4 1'
+      # Residual measurements must never survive loss of the source or array.
+      - series: 'kolla_host_mdraid_degraded_disks{host="control-01",job="local",instance="a",array="md1"}'
+        values: '1+0x4 0'
+      - series: 'kolla_host_mdraid_sync_action_info{host="control-01",job="local",instance="a",array="md1",action="resync"}'
+        values: '1+0x4 stale'
+      # These targets share host and array labels; neither verifies the local observation.
+      - series: 'kolla_host_mdraid_source_up{host="control-01",job="replica",instance="a"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_present{host="control-01",job="replica",instance="a",array="md1"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_source_up{host="control-01",job="local",instance="b"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_present{host="control-01",job="local",instance="b",array="md1"}'
+        values: '1+0x5'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: KollaHostMdraidMissing
+        exp_alerts:
+          - exp_labels: {host: control-01, job: local, instance: a, array: md1, severity: warning}
+            exp_annotations: {summary: 'Expected MD array control-01/md1 is missing'}
+      - {eval_time: 2m, alertname: KollaHostMdraidMissing, exp_alerts: []}
+      - eval_time: 3m
+        alertname: KollaHostMdraidSourceUnavailable
+        exp_alerts:
+          - exp_labels: {host: control-01, job: local, instance: a, severity: warning}
+            exp_annotations: {summary: 'MD status source unavailable on control-01'}
+    promql_expr_test:
+      - {eval_time: 1m, expr: 'ALERTS{alertname=~"KollaHostMdraidDegraded|KollaHostMdraidRecovering"}', exp_samples: []}
+      - eval_time: 3m
+        expr: 'count by (alertname) (ALERTS{alertname=~"KollaHostMdraid.*"})'
+        exp_samples:
+          - {labels: '{alertname="KollaHostMdraidSourceUnavailable"}', value: 1}
+      - {eval_time: 4m, expr: 'ALERTS{alertname=~"KollaHostMdraid.*"}', exp_samples: []}
+      - {eval_time: 5m, expr: 'ALERTS{alertname=~"KollaHostMdraid.*"}', exp_samples: []}
+
+  - name: standalone SSD, disabled collector and routine parity check
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_mdraid_source_up{host="standalone-ssd"}'
+        values: '1+0x5'
+      - series: 'kolla_host_disk_expected_info{host="standalone-ssd",model_name="SSD",serial_number="01"}'
+        values: '1+0x5'
+      - series: 'kolla_host_collector_enabled{host="disabled",collector="mdraid"}'
+        values: '0+0x5'
+      - series: 'kolla_host_mdraid_source_up{host="parity-check"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_present{host="parity-check",array="md0"}'
+        values: '1+0x5'
+      - series: 'kolla_host_mdraid_degraded_disks{host="parity-check",array="md0"}'
+        values: '0+0x5'
+      - series: 'kolla_host_mdraid_sync_action_info{host="parity-check",array="md0",action="check"}'
+        values: '1+0x5'
+    promql_expr_test:
+      - {eval_time: 5m, expr: 'ALERTS{alertname=~"KollaHostMdraid.*"}', exp_samples: []}

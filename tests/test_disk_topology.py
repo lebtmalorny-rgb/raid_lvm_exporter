@@ -233,3 +233,49 @@ def test_virtual_disks_and_recognisable_remote_transports_have_no_local_mapping(
     mounts(host, "10 1 8:0 / / rw - xfs /dev/sda rw")
     item, = records(host, os="/")
     assert (item["devices"], item["status"]) == ([], "unsupported_device")
+
+
+def test_consumer_on_lvm_over_mdraid_tracks_array_and_current_members(host):
+    md = block(host, "virtual/block/md127", "9:127")
+    (md / "md").mkdir()
+    lv = block(host, "virtual/block/dm-1", "253:1")
+    symlink(lv / "slaves/md127", md)
+    for disk, minor in [("sda", 0), ("sdb", 16)]:
+        base = "pci0000:00/block/" + disk
+        block(host, base, f"8:{minor}")
+        part = block(host, base + "/" + disk + "1", f"8:{minor + 1}", partition=1)
+        symlink(md / "slaves" / part.name, part)
+    mounts(host, "10 1 253:1 / / rw - ext4 /dev/mapper/vg-db rw")
+    row, = records(host, mariadb="/var/lib/mysql")
+    assert row.get("arrays") == ["md127"]
+    assert row["devices"] == ["sda", "sdb"]
+    (md / "slaves/sdb1").unlink()
+    row, = records(host, mariadb="/var/lib/mysql")
+    assert (row["arrays"], row["devices"]) == (["md127"], ["sda"])
+    symlink(md / "slaves/sdb1", md.parent / "missing")
+    row, = records(host, mariadb="/var/lib/mysql")
+    assert row["arrays"] == [] and row["status"] != "mapped"
+
+
+def test_confirmed_array_with_unsupported_leaf_still_backs_service(host):
+    md = block(host, "virtual/block/md0", "9:0")
+    (md / "md").mkdir()
+    leaf = block(host, "pci0000:00/virtio0/block/vda", "252:0")
+    symlink(md / "slaves/vda", leaf)
+    mounts(host, "10 1 9:0 / / rw - ext4 /dev/md0 rw")
+    row, = records(host, nova="/var/lib/nova/instances")
+    assert (row.get("arrays"), row["devices"], row["status"]) == (["md0"], [], "unsupported_device")
+
+
+def test_partition_on_array_and_standalone_mount_keep_separate_bindings(host):
+    md = block(host, "virtual/block/md0", "9:0")
+    (md / "md").mkdir()
+    block(host, "virtual/block/md0/md0p1", "259:0", partition=1)
+    sda = block(host, "pci0000:00/block/sda", "8:0")
+    symlink(md / "slaves/sda", sda)
+    block(host, "pci0000:00/block/sdc", "8:32")
+    mounts(host, "10 1 8:32 / / rw - ext4 /dev/sdc rw",
+           "11 10 259:0 / /srv/db rw - xfs /dev/md0p1 rw")
+    os_row, db_row = records(host, os="/", mariadb="/srv/db/mysql")
+    assert (os_row["devices"], os_row["arrays"]) == (["sdc"], [])
+    assert (db_row["devices"], db_row["arrays"]) == (["sda"], ["md0"])

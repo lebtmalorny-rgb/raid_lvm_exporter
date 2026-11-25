@@ -117,3 +117,5 @@ Fixtures синтетические, не выгрузка с реального
 Общие labels host/backend предотвращают смешивание Linux и OVS сущностей.
 Recording families `kolla_host_net:*` связывают Node target с host и блокируют
 rates при неполном окне качества. Полный контракт и эксплуатация: [network](network-diagnostics.md).
+
+Состояния и состав Linux RAID, ход восстановления и привязка к путям сервисов описаны в [профиле mdraid](mdraid.md).

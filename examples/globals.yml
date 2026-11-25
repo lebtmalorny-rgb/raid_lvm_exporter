@@ -9,7 +9,7 @@ prometheus_openstack_exporter_compute_api_version: "2.87"
 enable_prometheus_libvirt_exporter: "yes"
 enable_prometheus_cadvisor: "{{ kolla_container_engine == 'docker' }}"
 enable_prometheus_host_exporter: true
-prometheus_host_exporter_tag: "2025.1-host-exporter-0.4.0"
+prometheus_host_exporter_tag: "2025.1-host-exporter-0.5.0"
 # Build/publish the native Kolla haproxy image with the same deployment tag first.
 prometheus_host_exporter_runtime_proxy_enabled: true
 # Optional FC is a node-exporter collector, not a new daemon.

@@ -21,6 +21,11 @@ class _Unknown(ValueError):
     pass
 
 
+class _UnsupportedDevice(_Unknown):
+    def __init__(self):
+        super().__init__("unsupported_device")
+
+
 def _mounts(config):
     path = Path(config["paths"]["proc"]) / "1/mountinfo"
     text = read(path, config)
@@ -78,7 +83,7 @@ def _nvme_controller(node, namespace, devices_root, config):
                 if _NVME_CTRL.fullmatch(entry.name):
                     links.append(Path(entry.path))
         if len(links) != 1:
-            raise _Unknown("unsupported_device")
+            raise _UnsupportedDevice()
         controller = links[0].resolve(strict=True)
         if controller.name != links[0].name or devices_root not in controller.parents:
             raise _Unknown("invalid_topology")
@@ -89,7 +94,7 @@ def _nvme_controller(node, namespace, devices_root, config):
     if (not _NVME_CTRL.fullmatch(controller.name) or controller.parent.name != "nvme"
             or "virtual" in controller.relative_to(devices_root).parts
             or read(controller / "transport", config) != "pcie"):
-        raise _Unknown("unsupported_device")
+        raise _UnsupportedDevice()
     return controller.name
 
 
@@ -98,9 +103,11 @@ def _devices(sys, devno, config):
     visited = 0
     devices = set()
     controllers = set()
+    arrays = set()
+    leaves_supported = True
 
     def walk(link, ancestors, expected=None):
-        nonlocal visited
+        nonlocal visited, leaves_supported
         visited += 1
         if visited > _MAX_GRAPH_NODES:
             raise _Unknown("topology_limit")
@@ -124,10 +131,16 @@ def _devices(sys, devno, config):
 
         namespace = _NVME_NS.fullmatch(node.name)
         if namespace:
-            controllers.add(_nvme_controller(node, namespace, devices_root, config))
-            devices.add(node.name)
+            try:
+                controllers.add(_nvme_controller(node, namespace, devices_root, config))
+                devices.add(node.name)
+            except _UnsupportedDevice:
+                leaves_supported = False
             return
 
+        # The kernel exposes an md directory on an array, including a degraded array.
+        if node.parent == devices_root / "virtual/block" and (node / "md").is_dir():
+            arrays.add(node.name)
         has_slaves = False
         with os.scandir(node / "slaves") as entries:
             for entry in entries:
@@ -138,11 +151,14 @@ def _devices(sys, devno, config):
         parts = node.relative_to(devices_root).parts
         if (not re.fullmatch(r"sd[a-z]+", node.name) or parts[0] == "virtual"
                 or any(_REMOTE_TRANSPORT.fullmatch(part) for part in parts)):
-            raise _Unknown("unsupported_device")
+            leaves_supported = False
+            return
         devices.add(node.name)
 
     walk(sys / "dev/block" / devno, set(), expected=devno)
-    return sorted(devices), sorted(controllers)
+    if not leaves_supported:
+        return "unsupported_device", [], [], sorted(arrays)
+    return "mapped", sorted(devices), sorted(controllers), sorted(arrays)
 
 
 def _reason(exc, fallback):
@@ -168,7 +184,7 @@ def collect(config, previous=None):
 
     cache = {}
     for consumer in consumers:
-        point, status, devices, controllers = "", source_error, [], []
+        point, status, devices, controllers, arrays = "", source_error, [], [], []
         if source_error is None:
             point, devno, status = _find_mount(mounts, consumer["path"])
             if (status in {"mapped", "unsupported_fs"} and "mountpoint" in consumer
@@ -177,12 +193,11 @@ def collect(config, previous=None):
             if status == "mapped":
                 if devno not in cache:
                     try:
-                        devices, controllers = _devices(Path(config["paths"]["sys"]), devno, config)
-                        cache[devno] = ("mapped", devices, controllers)
+                        cache[devno] = _devices(Path(config["paths"]["sys"]), devno, config)
                     except (OSError, RuntimeError, ValueError) as exc:
-                        cache[devno] = (_reason(exc, "topology_unavailable"), [], [])
-                status, devices, controllers = cache[devno]
+                        cache[devno] = (_reason(exc, "topology_unavailable"), [], [], [])
+                status, devices, controllers, arrays = cache[devno]
         items.append({"name": consumer["name"], "path": consumer["path"], "mountpoint": point,
-                      "devices": devices, "controllers": controllers, "status": status})
+                      "devices": devices, "controllers": controllers, "arrays": arrays, "status": status})
     # Unknown is a current observation. SnapshotStore retains older data for partial results.
     return Result({"items": items})

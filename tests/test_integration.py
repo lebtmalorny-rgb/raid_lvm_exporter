@@ -145,14 +145,16 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
-@pytest.mark.parametrize("enabled,network,disk,thin_pool", [
-    (True, True, None, None), (True, False, None, None),
-    (False, True, None, None), (False, False, None, None),
-    (True, False, True, None), (True, False, False, None),
-    pytest.param(True, False, False, True, id="thin-pool-only"),
-    pytest.param(True, False, True, False, id="host-disables-thin-pool"),
+@pytest.mark.parametrize("enabled,network,disk,thin_pool,mdraid", [
+    (True, True, None, None, None), (True, False, None, None, None),
+    (False, True, None, None, None), (False, False, None, None, None),
+    (True, False, True, None, None), (True, False, False, None, None),
+    pytest.param(True, False, False, True, None, id="thin-pool-only"),
+    pytest.param(True, False, True, False, None, id="host-disables-thin-pool"),
+    pytest.param(True, False, False, None, True, id="mdraid-only"),
+    pytest.param(True, False, False, None, False, id="host-disables-mdraid"),
 ])
-def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk, thin_pool):
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk, thin_pool, mdraid):
     assert install(checkout, "--apply").returncode == 0
     import getpass
     import grp
@@ -165,6 +167,9 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     if thin_pool is not None:
         common_collectors["thin_pool"] = {"enabled": not thin_pool}
         host_collectors["thin_pool"] = {"enabled": thin_pool}
+    if mdraid is not None:
+        common_collectors["mdraid"] = {"enabled": not mdraid}
+        host_collectors["mdraid"] = {"enabled": mdraid, "expected_arrays": ["md0"]}
     (custom / "config.yml").write_text(yaml.safe_dump({"collectors": common_collectors}))
     if disk is not None:
         host_collectors.update(system={"enabled": False, "required": False},
@@ -242,7 +247,11 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
         expected = [str(tmp_path / "generated/prometheus-host-exporter") + "/:/var/lib/kolla/config_files/:ro",
                     "kolla_logs:/var/log/kolla/"]
         if disk:
-            expected.extend(["/proc:/host/proc:ro", "/sys:/host/sys:ro"])
+            expected.append("/proc:/host/proc:ro")
+        if disk or mdraid:
+            expected.append("/sys:/host/sys:ro")
+        if mdraid is not None:
+            assert actual["collectors"]["mdraid"]["enabled"] is mdraid
         if thin_pool:
             expected.append(snapshot_volume)
         assert sorted(volumes) == sorted(expected)

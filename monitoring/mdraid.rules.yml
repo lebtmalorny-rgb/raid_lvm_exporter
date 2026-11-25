@@ -1,0 +1,43 @@
+groups:
+  - name: kolla-host-mdraid
+    interval: 30s
+    rules:
+      - record: kolla_host_mdraid:observed
+        expr: |
+          (kolla_host_mdraid_present == 1)
+          and on (host, job, instance) (kolla_host_mdraid_source_up == 1)
+
+      - alert: KollaHostMdraidSourceUnavailable
+        expr: kolla_host_mdraid_source_up == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'MD status source unavailable on {{ $labels.host }}'
+
+      - alert: KollaHostMdraidMissing
+        expr: |
+          (kolla_host_mdraid_present == 0)
+          and on (host, job, instance) (kolla_host_mdraid_source_up == 1)
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Expected MD array {{ $labels.host }}/{{ $labels.array }} is missing'
+
+      # A member already removed from sysfs can leave a degraded slot.
+      - alert: KollaHostMdraidDegraded
+        expr: |
+          (kolla_host_mdraid_degraded_disks > 0)
+          and on (host, job, instance, array) kolla_host_mdraid:observed
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: 'MD array {{ $labels.host }}/{{ $labels.array }} has {{ $value }} degraded slot(s)'
+
+      - alert: KollaHostMdraidRecovering
+        expr: |
+          (kolla_host_mdraid_sync_action_info{action=~"recover|resync|reshape"} == 1)
+          and on (host, job, instance, array) kolla_host_mdraid:observed
+        for: 1m
+        labels: {severity: info}
+        annotations:
+          summary: 'MD array {{ $labels.host }}/{{ $labels.array }} is running {{ $labels.action }}'

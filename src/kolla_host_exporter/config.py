@@ -23,6 +23,8 @@ DEFAULTS = {
     "network": {"interfaces": [], "expected_interfaces": [], "expected_bonds": []},
     "disk": {"expected": [], "consumers": []},
     "collectors": {
+        "mdraid": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
+                   "expected_arrays": []},
         "disk": {"enabled": False, "required": False, "interval": 60, "timeout": 5},
         "thin_pool": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
                       "snapshot_path": "/run/kolla-thin-pools/status.json", "max_age": 90,
@@ -127,6 +129,15 @@ def validate(data):
     validate_network(c)
     from .disk_config import validate_disk
     validate_disk(c)
+    from .collectors.mdraid import ARRAY_NAME, MAX_ARRAYS
+    md = c["collectors"]["mdraid"]
+    if md["enabled"] and not c["host"]["name"].strip():
+        raise ValueError("mdraid requires an explicit host.name")
+    arrays = md["expected_arrays"]
+    if (not isinstance(arrays, list) or len(arrays) > MAX_ARRAYS
+            or any(not isinstance(a, str) or not ARRAY_NAME.fullmatch(a) for a in arrays)
+            or len(set(arrays)) != len(arrays)):
+        raise ValueError("mdraid.expected_arrays must list unique kernel MD array names")
     thin = c["collectors"]["thin_pool"]
     if thin["enabled"] and not c["host"]["name"].strip():
         raise ValueError("thin_pool requires an explicit host.name")

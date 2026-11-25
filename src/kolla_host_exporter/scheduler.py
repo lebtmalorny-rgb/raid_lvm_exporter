@@ -134,6 +134,10 @@ class SnapshotStore:
             last = e.pop("_success_mono")
             e["age_seconds"] = max(0, mono - last) if last is not None else None
             e["stale"] = last is None or e["age_seconds"] >= 2 * self.config["collectors"][name]["interval"]
+            if name == "mdraid" and e["enabled"]:
+                from .mdraid_metrics import expire_snapshot
+                expire_snapshot(e)
+                snapshot_id += ":" + e["data"]["source"]
             if name == "thin_pool" and e["enabled"]:
                 from .thin_pool_metrics import expire_snapshot
                 expire_snapshot(e, wall, self.config["collectors"][name]["max_age"])
