@@ -6,6 +6,7 @@ recursive-include integration *.py *.json *.patch
 recursive-include monitoring *.yml *.json *.cfg *.md *.example
 recursive-include examples *.yml *.j2 *.service *.timer multinode
 include examples/storage-inventory-megasas.json
+recursive-include examples/storcli *.json
 recursive-include tools *.sh *.py
 include tools/mdraid_lab/lab.Dockerfile
 recursive-include tests *.py *.txt *.md *.jsonl

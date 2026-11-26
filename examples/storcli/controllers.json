@@ -1,0 +1,42 @@
+{
+  "Controllers": [
+    {
+      "Command Status": {
+        "Controller": 0,
+        "Status": "Success",
+        "Description": "None"
+      },
+      "Response Data": {
+        "Basics": {
+          "Controller": 0,
+          "PCI Address": "00:00:03:00"
+        },
+        "Bus": {
+          "Bus Number": 0,
+          "Device Number": 3,
+          "Function Number": 0,
+          "Domain ID": 0
+        },
+        "Virtual Drives": 1,
+        "VD LIST": [
+          {
+            "DG/VD": "0/0",
+            "TYPE": "RAID1",
+            "State": "Dgrd",
+            "Access": "RW",
+            "Size": "64 MB"
+          }
+        ],
+        "Physical Drives": 1,
+        "PD LIST": [
+          {
+            "EID:Slt": "32:4",
+            "DID": 7,
+            "State": "Onln",
+            "DG": 0
+          }
+        ]
+      }
+    }
+  ]
+}

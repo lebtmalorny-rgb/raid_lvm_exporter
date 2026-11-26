@@ -8,8 +8,8 @@ if [[ -n "$(git status --porcelain --untracked-files=normal)" ]]; then
     echo 'Commit reviewed changes before creating a release' >&2
     exit 1
 fi
-kit=dist/kolla-host-exporter-kit-0.5.0-r2.tar.gz
-git archive --format=tar --prefix=kolla-host-exporter-0.5.0-r2/ HEAD | gzip -n > "$kit"
+kit=dist/kolla-host-exporter-kit-0.5.0-r3.tar.gz
+git archive --format=tar --prefix=kolla-host-exporter-0.5.0-r3/ HEAD | gzip -n > "$kit"
 "${PYTHON:-python3}" - "$kit" <<'PY'
 import hashlib
 import sys

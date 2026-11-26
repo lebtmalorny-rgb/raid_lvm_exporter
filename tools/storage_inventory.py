@@ -1,6 +1,7 @@
 """Collect a read-only Linux storage inventory as JSON on the compute or control host."""
 
 import argparse
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import json
 import os
@@ -214,11 +215,96 @@ def inventory(sysfs, procfs, consumers):
             "linux_md": md, "consumers": paths}
 
 
+def scsi_volume_id(sysfs, disk, controller):
+    """Recheck the Linux device identity before reading its SCSI logical-unit NAA."""
+    try:
+        node = kernel_node(sysfs / "class/block" / disk["name"], sysfs)
+        pci = kernel_node(sysfs / "bus/pci/devices" / controller, sysfs)
+        nearest = next((p for p in node.parents if _BDF.fullmatch(p.name)), None)
+        if (nearest != pci or attribute(node / "dev") != disk["major_minor"]
+                or Path(os.readlink(pci / "driver")).name != "megaraid_sas"):
+            return None
+        value = attribute(node / "device/wwid", optional=True) or ""
+    except (OSError, ValueError, RuntimeError):
+        return None
+    match = re.fullmatch(r"naa\.([235][0-9a-f]{15}|6[0-9a-f]{31})", value.lower())
+    return match.group(1) if match else None
+
+
+def attach_storcli(report, sysfs, vendor):
+    """Join live observations only when the PCI function and logical-unit NAA agree."""
+    pci = report["pci_controllers"]
+    blocks = report["block_devices"]
+    cards = {card["address"]: card for card in pci["items"] if card["driver"] == "megaraid_sas"}
+    complete_sources = vendor["status"] == pci["status"] == blocks["status"] == "ok"
+    linux_devices = defaultdict(list)
+    if complete_sources:
+        for disk in blocks["items"]:
+            address = disk["pci_controller"]
+            if address in cards and disk["kind"] == "disk" and not disk["backed_by"]:
+                naa = scsi_volume_id(sysfs, disk, address)
+                if naa:
+                    linux_devices[address, naa].append(disk["name"])
+
+    controllers = vendor["items"]
+    addresses = Counter(card["pci_address"] for card in controllers)
+    indices = Counter(card["controller"] for card in controllers)
+    references = {}
+    report["storcli"] = vendor
+    unreported = sorted(cards.keys() - addresses.keys())
+    if complete_sources and unreported:
+        vendor["unreported_pci_controllers"] = unreported
+        report["status"] = "partial"
+    if not complete_sources:
+        report["status"] = "partial"
+    for card in controllers:
+        address = card["pci_address"]
+        known_card = address in cards and addresses[address] == 1 and indices[card["controller"]] == 1
+        card["linux_controller_verified"] = complete_sources and known_card
+        volumes = card["volumes"]
+        volume_ids = Counter(volume["naa"] for volume in volumes)
+        all_reported = bool(volumes)
+        if not known_card:
+            report["status"] = "partial"
+        for volume in volumes:
+            naa = volume.pop("naa")
+            devices = linux_devices.get((address, naa), [])
+            volume["linux_device"] = None
+            if not complete_sources:
+                binding = "incomplete_sources"
+            elif not known_card:
+                binding = "controller_unverified"
+            elif not naa or not devices:
+                binding = "no_matching_identifier"
+            elif len(devices) != 1 or volume_ids[naa] != 1:
+                binding = "ambiguous_identifier"
+            else:
+                binding = "matched"
+                volume["linux_device"] = devices[0]
+                references[devices[0]] = {
+                    "device": devices[0], "controller": card["controller"], "vd": volume["vd"],
+                }
+            volume["linux_binding"] = binding
+            if binding != "matched" or not volume["members"]:
+                all_reported = False
+                report["status"] = "partial"
+        if all_reported:
+            cards[address]["physical_membership"] = "reported"
+    for consumer in report["consumers"]:
+        consumer["storcli_volumes"] = [
+            references[device] for device in consumer["devices"] if device in references
+        ] if consumer["status"] == "mapped" else []
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="acceptance.sh storage-inventory", description=__doc__)
     parser.add_argument("--consumer", action="append", default=[], metavar="NAME=/host/path",
                         help="existing absolute host path (repeatable, defaults to os=/)")
+    parser.add_argument("--storcli", type=Path, metavar="/path/to/storcli64",
+                        help="also query a local MegaRAID controller using this StorCLI executable")
     args = parser.parse_args(argv)
+    if args.storcli is not None and not args.storcli.is_absolute():
+        parser.error("--storcli requires an absolute executable path")
     paths = {}
     for value in args.consumer or ["os=/"]:
         name, _, path = value.partition("=")
@@ -227,7 +313,17 @@ def main(argv=None):
         paths[name] = path
     if not sys.platform.startswith("linux"):
         parser.exit(1, "storage-inventory requires Linux; run it on the monitored host\n")
+    vendor = None
+    if args.storcli is not None:
+        from storcli_capture import CaptureError, read_reports
+        from storcli_parser import parse_reports
+        try:
+            vendor = parse_reports(*read_reports(args.storcli))
+        except CaptureError as exc:
+            vendor = {"status": "unavailable", "items": [], "errors": [{"reason": exc.code}]}
     result = inventory(Path("/sys"), Path("/proc"), paths.items())
+    if vendor is not None:
+        attach_storcli(result, Path("/sys"), vendor)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["status"] == "ok" else 1
 

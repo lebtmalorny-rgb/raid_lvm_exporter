@@ -5,6 +5,10 @@ if [[ ${1:-} == storage-inventory ]]; then
     shift
     exec "${PYTHON:-python3}" -B "$project_dir/tools/storage_inventory.py" "$@"
 fi
+if [[ ${1:-} == storcli-report ]]; then
+    shift
+    exec "${PYTHON:-python3}" -B "$project_dir/tools/storcli_report.py" "$@"
+fi
 if [[ ${1:-} == disk ]]; then
     shift
     exec "${PYTHON:-python3}" "$project_dir/tools/disk_acceptance.py" "$@"
