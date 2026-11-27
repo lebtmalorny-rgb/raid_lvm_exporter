@@ -145,16 +145,19 @@ def test_full_prometheus_template_places_exporter_inside_scrape_configs(checkout
 
 
 @pytest.mark.parametrize("engine,family", [("docker", "ipv6"), ("podman", "ipv4")])
-@pytest.mark.parametrize("enabled,network,disk,thin_pool,mdraid", [
-    (True, True, None, None, None), (True, False, None, None, None),
-    (False, True, None, None, None), (False, False, None, None, None),
-    (True, False, True, None, None), (True, False, False, None, None),
-    pytest.param(True, False, False, True, None, id="thin-pool-only"),
-    pytest.param(True, False, True, False, None, id="host-disables-thin-pool"),
-    pytest.param(True, False, False, None, True, id="mdraid-only"),
-    pytest.param(True, False, False, None, False, id="host-disables-mdraid"),
+@pytest.mark.parametrize("enabled,network,disk,thin_pool,mdraid,megaraid", [
+    (True, True, None, None, None, None), (True, False, None, None, None, None),
+    (False, True, None, None, None, None), (False, False, None, None, None, None),
+    (True, False, True, None, None, None), (True, False, False, None, None, None),
+    pytest.param(True, False, False, True, None, None, id="thin-pool-only"),
+    pytest.param(True, False, True, False, None, None, id="host-disables-thin-pool"),
+    pytest.param(True, False, False, None, True, None, id="mdraid-only"),
+    pytest.param(True, False, False, None, False, None, id="host-disables-mdraid"),
+    pytest.param(True, False, False, None, None, True, id="megaraid-only"),
+    pytest.param(True, False, True, None, None, False, id="host-disables-megaraid"),
 ])
-def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network, disk, thin_pool, mdraid):
+def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, family, enabled, network,
+                                             disk, thin_pool, mdraid, megaraid):
     assert install(checkout, "--apply").returncode == 0
     import getpass
     import grp
@@ -167,6 +170,9 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     if thin_pool is not None:
         common_collectors["thin_pool"] = {"enabled": not thin_pool}
         host_collectors["thin_pool"] = {"enabled": thin_pool}
+    if megaraid is not None:
+        common_collectors["megaraid"] = {"enabled": not megaraid}
+        host_collectors["megaraid"] = {"enabled": megaraid}
     if mdraid is not None:
         common_collectors["mdraid"] = {"enabled": not mdraid}
         host_collectors["mdraid"] = {"enabled": mdraid, "expected_arrays": ["md0"]}
@@ -240,6 +246,10 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
     volumes = service["volumes"]
     snapshot_volume = "/run/kolla-thin-pools:/run/kolla-thin-pools:ro"
     assert (snapshot_volume in volumes) == (thin_pool is True)
+    megaraid_dir = "/run/kolla-megaraid:/run/kolla-megaraid:ro"
+    assert (megaraid_dir in volumes) == (megaraid is True)
+    if megaraid is not None:
+        assert actual["collectors"]["megaraid"]["enabled"] is megaraid
     if disk is None:
         assert "/proc:/host/proc:ro" in volumes
         assert any("/sys:" in v for v in volumes) == network
@@ -254,6 +264,8 @@ def test_native_ansible_config_merge_and_mounts(checkout, tmp_path, engine, fami
             assert actual["collectors"]["mdraid"]["enabled"] is mdraid
         if thin_pool:
             expected.append(snapshot_volume)
+        if megaraid:
+            expected.append(megaraid_dir)
         assert sorted(volumes) == sorted(expected)
         assert not service.get("privileged") and not service.get("cap_add") and not service.get("devices")
         assert actual["collectors"]["disk"]["enabled"] is disk

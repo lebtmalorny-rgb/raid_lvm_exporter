@@ -1,0 +1,127 @@
+rule_files: [megaraid.rules.yml]
+evaluation_interval: 30s
+tests:
+  - name: two consumers share a VD that degrades then goes offline and loses its Linux bindings
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_collector_enabled{host="compute-01",job="exporter",instance="a",collector="megaraid"}'
+        values: '1+0x8'
+      - series: 'kolla_host_megaraid_source_up{host="compute-01",job="exporter",instance="a"}'
+        values: '1+0x4 0 0 1 1'
+      - series: 'kolla_host_megaraid_volume_state_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",dg="2",state="optimal"}'
+        values: '1 stale _ _ _ _ _ _ 1'
+      - series: 'kolla_host_megaraid_volume_state_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",dg="2",state="degraded"}'
+        values: '_ 1 1 stale'
+      - series: 'kolla_host_megaraid_volume_state_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",dg="2",state="partially_degraded"}'
+        values: '_ _ _ 1 1 stale'
+      # Minute 5 is a partial capture with a corroborated offline VD. At minute
+      # 6 the entire capture expires and the exporter withdraws that row.
+      - series: 'kolla_host_megaraid_volume_state_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",dg="2",state="offline"}'
+        values: '_ _ _ _ _ 1 stale'
+      - series: 'kolla_host_megaraid_volume_state_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",dg="2",state="recovering"}'
+        values: '_ _ _ _ _ _ _ 1 stale'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",consumer="nova"}'
+        values: '1+0x4 stale _ 1 1'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="exporter",instance="a",controller="0",vd="1",consumer="cinder"}'
+        values: '1+0x4 stale _ 1 1'
+      # Each binding below differs by precisely one join label. None owns the affected VD.
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-02",job="exporter",instance="a",controller="0",vd="1",consumer="other-host"}'
+        values: '1+0x8'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="replica",instance="a",controller="0",vd="1",consumer="other-job"}'
+        values: '1+0x8'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="exporter",instance="b",controller="0",vd="1",consumer="other-instance"}'
+        values: '1+0x8'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="exporter",instance="a",controller="1",vd="1",consumer="other-controller"}'
+        values: '1+0x8'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="compute-01",job="exporter",instance="a",controller="0",vd="2",consumer="other-vd"}'
+        values: '1+0x8'
+    alert_rule_test:
+      - {eval_time: 1m30s, alertname: KollaHostMegaRAIDVolumeDegraded, exp_alerts: []}
+      - eval_time: 2m
+        alertname: KollaHostMegaRAIDVolumeDegraded
+        exp_alerts:
+          - exp_labels: {host: compute-01, job: exporter, instance: a, controller: '0', vd: '1', dg: '2', state: degraded, consumer: nova, severity: warning}
+            exp_annotations: {summary: 'MegaRAID compute-01/c0/v1 is degraded (consumer nova)'}
+          - exp_labels: {host: compute-01, job: exporter, instance: a, controller: '0', vd: '1', dg: '2', state: degraded, consumer: cinder, severity: warning}
+            exp_annotations: {summary: 'MegaRAID compute-01/c0/v1 is degraded (consumer cinder)'}
+      - eval_time: 4m
+        alertname: KollaHostMegaRAIDVolumeDegraded
+        exp_alerts:
+          - exp_labels: {host: compute-01, job: exporter, instance: a, controller: '0', vd: '1', dg: '2', state: partially_degraded, consumer: nova, severity: warning}
+            exp_annotations: {summary: 'MegaRAID compute-01/c0/v1 is partially_degraded (consumer nova)'}
+          - exp_labels: {host: compute-01, job: exporter, instance: a, controller: '0', vd: '1', dg: '2', state: partially_degraded, consumer: cinder, severity: warning}
+            exp_annotations: {summary: 'MegaRAID compute-01/c0/v1 is partially_degraded (consumer cinder)'}
+      - eval_time: 5m
+        alertname: KollaHostMegaRAIDVolumeOffline
+        exp_alerts:
+          - exp_labels: {host: compute-01, job: exporter, instance: a, controller: '0', vd: '1', dg: '2', state: offline, severity: critical}
+            exp_annotations: {summary: 'MegaRAID compute-01/c0/v1 is offline'}
+      - {eval_time: 5m, alertname: KollaHostMegaRAIDVolumeDegraded, exp_alerts: []}
+      - {eval_time: 6m, alertname: KollaHostMegaRAIDVolumeOffline, exp_alerts: []}
+      - eval_time: 6m
+        alertname: KollaHostMegaRAIDSourceUnavailable
+        exp_alerts:
+          - exp_labels: {host: compute-01, job: exporter, instance: a, severity: warning}
+            exp_annotations: {summary: 'StorCLI data incomplete or unavailable on compute-01'}
+    promql_expr_test:
+      - {eval_time: 7m, expr: 'ALERTS{alertname=~"KollaHostMegaRAID.*"}', exp_samples: []}
+      - {eval_time: 8m, expr: 'ALERTS{alertname=~"KollaHostMegaRAID.*"}', exp_samples: []}
+
+  - name: offline VD still bound to a consumer and a second unbound degraded VD
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_megaraid_volume_state_info{host="storage",controller="0",vd="0",dg="0",state="offline"}'
+        values: '1 1'
+      - series: 'kolla_host_megaraid_volume_state_info{host="storage",controller="0",vd="1",dg="1",state="degraded"}'
+        values: '1 1'
+      - series: 'kolla_host_megaraid_consumer_volume_info{host="storage",controller="0",vd="0",consumer="images"}'
+        values: '1 1'
+    alert_rule_test:
+      - eval_time: 0m
+        alertname: KollaHostMegaRAIDVolumeOffline
+        exp_alerts:
+          - exp_labels: {host: storage, controller: '0', vd: '0', dg: '0', state: offline, consumer: images, severity: critical}
+            exp_annotations: {summary: 'MegaRAID storage/c0/v0 is offline (consumer images)'}
+      - eval_time: 1m
+        alertname: KollaHostMegaRAIDVolumeDegraded
+        exp_alerts:
+          - exp_labels: {host: storage, controller: '0', vd: '1', dg: '1', state: degraded, severity: warning}
+            exp_annotations: {summary: 'MegaRAID storage/c0/v1 is degraded'}
+
+  - name: missing source on an enabled target while the same host has other healthy targets
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_collector_enabled{host="storage",job="exporter",instance="a",collector="megaraid"}'
+        values: '1+0x3 stale'
+      - series: 'kolla_host_megaraid_source_up{host="storage",job="exporter",instance="a"}'
+        values: '1 stale _ 1 stale'
+      - series: 'kolla_host_megaraid_source_up{host="storage",job="replica",instance="a"}'
+        values: '1+0x4'
+      - series: 'kolla_host_megaraid_source_up{host="storage",job="exporter",instance="b"}'
+        values: '1+0x4'
+      - series: 'kolla_host_megaraid_source_up{host="other",job="exporter",instance="a"}'
+        values: '1+0x4'
+      - series: 'up{job="exporter",instance="a"}'
+        values: '1+0x3 0 0'
+    alert_rule_test:
+      - {eval_time: 1m30s, alertname: KollaHostMegaRAIDSourceUnavailable, exp_alerts: []}
+      - eval_time: 2m
+        alertname: KollaHostMegaRAIDSourceUnavailable
+        exp_alerts:
+          - exp_labels: {host: storage, job: exporter, instance: a, severity: warning}
+            exp_annotations: {summary: 'StorCLI data incomplete or unavailable on storage'}
+    promql_expr_test:
+      - {eval_time: 3m, expr: 'ALERTS{alertname=~"KollaHostMegaRAID.*"}', exp_samples: []}
+      - {eval_time: 5m, expr: 'ALERTS{alertname=~"KollaHostMegaRAID.*"}', exp_samples: []}
+
+  - name: standalone SSD with disabled collector and no controller VD evidence
+    interval: 1m
+    input_series:
+      - series: 'kolla_host_disk_expected_info{host="ssd",model_name="SSD",serial_number="01"}'
+        values: '1+0x3'
+      - series: 'kolla_host_collector_enabled{host="ssd",collector="megaraid"}'
+        values: '0+0x3'
+      - series: 'kolla_host_collector_enabled{host="ssd",collector="disk"}'
+        values: '1+0x3'
+    promql_expr_test:
+      - {eval_time: 3m, expr: 'ALERTS{alertname=~"KollaHostMegaRAID.*"}', exp_samples: []}

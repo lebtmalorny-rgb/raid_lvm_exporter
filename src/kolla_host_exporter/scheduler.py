@@ -96,7 +96,7 @@ class SnapshotStore:
         mono = time.monotonic() if now is None else now
         with self.lock:
             e = self.entries[name]
-            e.update(last_attempt=wall, duration_seconds=duration, skipped=result.skipped,
+            e.update(last_attempt=wall, _poll_mono=mono, duration_seconds=duration, skipped=result.skipped,
                      supported=result.supported, error=None)
             e["runs"] += 1
             if result.partial:
@@ -108,6 +108,7 @@ class SnapshotStore:
             else:
                 e.update(status="success", last_success=wall, collected_at=wall,
                          data=copy.deepcopy(result.data), _success_mono=mono)
+            if not result.partial or result.replace_on_partial:
                 self.states[name] = copy.deepcopy(result.state)
             self.revision += 1
 
@@ -132,11 +133,18 @@ class SnapshotStore:
             snapshot_id = self.identity + ":" + str(self.revision)
         for name, e in entries.items():
             last = e.pop("_success_mono")
+            poll = e.pop("_poll_mono", None)
             e["age_seconds"] = max(0, mono - last) if last is not None else None
             e["stale"] = last is None or e["age_seconds"] >= 2 * self.config["collectors"][name]["interval"]
             if name == "mdraid" and e["enabled"]:
                 from .mdraid_metrics import expire_snapshot
                 expire_snapshot(e)
+                snapshot_id += ":" + e["data"]["source"]
+            if name == "megaraid" and e["enabled"]:
+                from .megaraid_metrics import expire_snapshot
+                opts = self.config["collectors"][name]
+                poll_expired = poll is None or mono - poll >= 2 * opts["interval"]
+                expire_snapshot(e, wall, opts["max_age"], poll_expired)
                 snapshot_id += ":" + e["data"]["source"]
             if name == "thin_pool" and e["enabled"]:
                 from .thin_pool_metrics import expire_snapshot

@@ -19,8 +19,8 @@ Bootstrap создаёт `.venv`, скачивает точные revisions в `
 
 ```sh
 mkdir -p artifacts/build
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.5.0 --threads 1 --logs-dir artifacts/build
-docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.5.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.6.0 --threads 1 --logs-dir artifacts/build
+docker push registry.example.org/kolla/prometheus-host-exporter:2025.1-host-exporter-0.6.0
 ```
 
 Также опубликуйте `prometheus-host-network-reader` с тем же тегом. Wrapper строит
@@ -60,23 +60,24 @@ sdist и временный source config; штатный Kolla строит р�
 Предварительно зеркалируйте base images, apt/dnf repositories, pinned upstream
 checkouts и Ansible collections. Для Python добавьте wheelhouse совместимого
 target Python/architecture: `prometheus-client`, PyYAML, setuptools, wheel ровно
-версий из requirements/pyproject. Каталог должен иметь структуру
-`additions/wheelhouse/*.whl` внутри additions archive.
+версий из requirements/pyproject. Разместите файлы в каталоге с именем
+`wheelhouse`: Kolla упакует его как `additions/wheelhouse/*.whl`.
 
 Пример дополнительного Kolla config `offline.conf`:
 
 ```ini
-[prometheus-host-exporter-additions]
+[prometheus-host-exporter-additions-wheelhouse]
 type = local
-location = /srv/kolla-offline/additions
+location = /srv/kolla-offline/wheelhouse
 ```
 
 ```sh
-PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.5.0
+PYTHON=.venv/bin/python KOLLA_BUILD=.venv/bin/kolla-build tools/build-image.sh --config-file offline.conf --template-override kolla/offline-overrides.j2 --base ubuntu --namespace registry.example.org/kolla --tag 2025.1-host-exporter-0.6.0
 ```
 
-Python install использует `--no-index`; Docker build всё ещё требует локальных
-образов и пакетных зеркал. Полностью изолированная offline-сборка здесь не запускалась.
+Python install использует `--no-index`. Для установки системных пакетов требуются
+репозитории целевого дистрибутива или подготовленный слой с зависимостями.
+Для 0.6.0 проверена [сборка с локальным слоем Ubuntu и wheelhouse](megaraid.md#проверка-060).
 
 ## Пакет поставки
 

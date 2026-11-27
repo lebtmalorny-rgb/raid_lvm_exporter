@@ -79,6 +79,9 @@ def render(config, snapshot):
     if config["collectors"]["mdraid"]["enabled"]:
         from .mdraid_metrics import emit_mdraid_metrics
         emit_mdraid_metrics(metric, entries["mdraid"], config["collectors"]["mdraid"]["expected_arrays"])
+    if config["collectors"]["megaraid"]["enabled"]:
+        from .megaraid_metrics import emit_megaraid_metrics
+        emit_megaraid_metrics(metric, entries["megaraid"])
     if config["collectors"]["thin_pool"]["enabled"]:
         from .thin_pool_metrics import emit_thin_pool_metrics
         emit_thin_pool_metrics(metric, entries["thin_pool"], config["collectors"]["thin_pool"]["expected_pools"])

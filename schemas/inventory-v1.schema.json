@@ -66,6 +66,20 @@
               }
             }
           ]
+        },
+        "megaraid": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/entry"
+            },
+            {
+              "properties": {
+                "data": {
+                  "$ref": "#/$defs/megaraidData"
+                }
+              }
+            }
+          ]
         }
       }
     }
@@ -347,6 +361,179 @@
               }
             }
           }
+        }
+      }
+    },
+    "megaraidData": {
+      "anyOf": [
+        {
+          "type": "object",
+          "maxProperties": 0
+        },
+        {
+          "type": "object",
+          "required": [
+            "source",
+            "observed_at",
+            "last_success_at",
+            "items"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "enum": [
+                "ok",
+                "partial",
+                "error",
+                "pending",
+                "collector_error",
+                "future",
+                "stale",
+                "missing",
+                "unreadable",
+                "malformed",
+                "size_limit",
+                "record_limit"
+              ]
+            },
+            "observed_at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "last_success_at": {
+              "type": "number",
+              "minimum": 0
+            },
+            "items": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/megaraidVolume"
+              }
+            }
+          },
+          "if": {
+            "properties": {
+              "source": {
+                "enum": [
+                  "ok",
+                  "partial"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "maxItems": 0
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "source": {
+                    "const": "partial"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "items": {
+                    "items": {
+                      "properties": {
+                        "consumers": {
+                          "maxItems": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "megaraidId": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "megaraidVolume": {
+      "type": "object",
+      "required": [
+        "controller",
+        "vd",
+        "dg",
+        "state",
+        "members",
+        "consumers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "controller": {
+          "$ref": "#/$defs/megaraidId"
+        },
+        "vd": {
+          "$ref": "#/$defs/megaraidId"
+        },
+        "dg": {
+          "$ref": "#/$defs/megaraidId"
+        },
+        "state": {
+          "enum": [
+            "optimal",
+            "degraded",
+            "partially_degraded",
+            "offline",
+            "recovering",
+            "unknown"
+          ]
+        },
+        "members": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/megaraidMember"
+          }
+        },
+        "consumers": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+            "maxLength": 64
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "megaraidMember": {
+      "type": "object",
+      "required": [
+        "enclosure",
+        "slot",
+        "state"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enclosure": {
+          "$ref": "#/$defs/megaraidId"
+        },
+        "slot": {
+          "$ref": "#/$defs/megaraidId"
+        },
+        "state": {
+          "enum": [
+            "online",
+            "offline",
+            "rebuilding",
+            "failed",
+            "unknown"
+          ]
         }
       }
     }

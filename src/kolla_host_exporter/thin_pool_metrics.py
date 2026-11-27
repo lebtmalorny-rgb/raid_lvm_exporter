@@ -1,5 +1,5 @@
 """Publish only current device-mapper observations from the host reader."""
-from .collectors.thin_pool import freshness
+from .collectors.snapshot import freshness
 
 
 def expire_snapshot(entry, now, max_age):

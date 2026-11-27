@@ -23,6 +23,8 @@ DEFAULTS = {
     "network": {"interfaces": [], "expected_interfaces": [], "expected_bonds": []},
     "disk": {"expected": [], "consumers": []},
     "collectors": {
+        "megaraid": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
+                     "snapshot_path": "/run/kolla-megaraid/status.json", "max_age": 180},
         "mdraid": {"enabled": False, "required": False, "interval": 15, "timeout": 5,
                    "expected_arrays": []},
         "disk": {"enabled": False, "required": False, "interval": 60, "timeout": 5},
@@ -138,13 +140,14 @@ def validate(data):
             or any(not isinstance(a, str) or not ARRAY_NAME.fullmatch(a) for a in arrays)
             or len(set(arrays)) != len(arrays)):
         raise ValueError("mdraid.expected_arrays must list unique kernel MD array names")
-    thin = c["collectors"]["thin_pool"]
-    if thin["enabled"] and not c["host"]["name"].strip():
-        raise ValueError("thin_pool requires an explicit host.name")
-    positive(thin["max_age"], "thin_pool.max_age", 86400)
-    if not isinstance(thin["snapshot_path"], str) or not Path(thin["snapshot_path"]).is_absolute():
-        raise ValueError("thin_pool.snapshot_path must be absolute")
-    pools = thin["expected_pools"]
+    for name in ("thin_pool", "megaraid"):
+        opts = c["collectors"][name]
+        if opts["enabled"] and not c["host"]["name"].strip():
+            raise ValueError(f"{name} requires an explicit host.name")
+        positive(opts["max_age"], f"{name}.max_age", 86400)
+        if not isinstance(opts["snapshot_path"], str) or not Path(opts["snapshot_path"]).is_absolute():
+            raise ValueError(f"{name}.snapshot_path must be absolute")
+    pools = c["collectors"]["thin_pool"]["expected_pools"]
     if (not isinstance(pools, list) or len(pools) > 128
             or any(not isinstance(p, str) or not re.fullmatch(r"[A-Za-z0-9+_.-]{1,127}", p) for p in pools)
             or len(set(pools)) != len(pools)):

@@ -1,5 +1,5 @@
 {
   "base_commit": "7222f0fb4b78ab668834a7d548661ea5c76bd099",
-  "patch_sha256": "466e04987ceba589ca72f429e4647e093c323df37f5ca4a9f159276eefd376f9",
+  "patch_sha256": "e124c2896cf86397b450f0fb27edc1de1827fcf0701919039bad3033a9448f67",
   "patch": "host-exporter.patch"
 }

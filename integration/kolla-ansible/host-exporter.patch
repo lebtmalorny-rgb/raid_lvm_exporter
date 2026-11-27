@@ -33,7 +33,7 @@ index ee5602a..7e3f67a 100644
 +[prometheus-host-exporter:children]
 +compute
 diff --git a/ansible/roles/prometheus/defaults/main.yml b/ansible/roles/prometheus/defaults/main.yml
-index cbb7d05..d1e453f 100644
+index cbb7d05..a0379c4 100644
 --- a/ansible/roles/prometheus/defaults/main.yml
 +++ b/ansible/roles/prometheus/defaults/main.yml
 @@ -1,5 +1,29 @@
@@ -66,7 +66,7 @@ index cbb7d05..d1e453f 100644
    prometheus-server:
      container_name: prometheus_server
      group: prometheus
-@@ -497,3 +521,76 @@ prometheus_node_exporter_cmdline_extras: ""
+@@ -497,3 +521,78 @@ prometheus_node_exporter_cmdline_extras: ""
  prometheus_openstack_exporter_cmdline_extras: ""
  
  prometheus_alertmanager_external_url: "{{ internal_protocol }}://{{ kolla_internal_fqdn | put_address_in_context('url') }}:{{ prometheus_alertmanager_port }}"
@@ -121,6 +121,8 @@ index cbb7d05..d1e453f 100644
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('disk', {}).get('enabled', false) else [])
 +     + (['/run/kolla-thin-pools:/run/kolla-thin-pools:ro'] if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('thin_pool', {}).get('enabled', false) is true else [])
++     + (['/run/kolla-megaraid:/run/kolla-megaraid:ro'] if
++        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('megaraid', {}).get('enabled', false) is true else [])
 +     + ((['/var/lib/dpkg:/host/var/lib/dpkg:ro'] if ansible_facts.os_family == 'Debian' else
 +         [prometheus_host_exporter_rpm_database ~ ':/host/var/lib/rpm:ro']) if
 +        (prometheus_host_exporter_effective_config | default(prometheus_host_exporter_config)).get('collectors', {}).get('packages', {}).get('enabled', true) else [])

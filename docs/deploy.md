@@ -47,7 +47,7 @@ hypervisor_hostname; при отличающихся именах/instance label
 
 ## Метрики и dashboard
 
-Для узлов compute и control доступны [мониторинг одиночных SSD](disk-diagnostics.md), [LVM thin pool](thin-pools.md) и [Linux RAID](mdraid.md).
+Для узлов compute и control доступны [мониторинг одиночных SSD](disk-diagnostics.md), [LVM thin pool](thin-pools.md), [Linux RAID](mdraid.md) и [MegaRAID со StorCLI](megaraid.md).
 
 ```sh
 sudo install -d /etc/kolla/config/prometheus/prometheus.yml.d

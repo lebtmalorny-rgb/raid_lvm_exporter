@@ -119,3 +119,5 @@ Recording families `kolla_host_net:*` связывают Node target с host и 
 rates при неполном окне качества. Полный контракт и эксплуатация: [network](network-diagnostics.md).
 
 Состояния и состав Linux RAID, ход восстановления и привязка к путям сервисов описаны в [профиле mdraid](mdraid.md).
+
+Состояния виртуальных дисков и слотов аппаратного RAID, доступность StorCLI, время последнего успешного опроса и метки сервисов описаны в [профиле MegaRAID](megaraid.md).

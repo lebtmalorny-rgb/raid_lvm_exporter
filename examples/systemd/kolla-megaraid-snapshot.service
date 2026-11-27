@@ -1,0 +1,30 @@
+[Unit]
+Description=Read MegaRAID virtual disks and confirmed host service associations
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=STORCLI=/opt/MegaRAID/storcli/storcli64
+Environment=CONSUMERS=
+# Example /etc/default/kolla-megaraid-snapshot:
+# STORCLI=/opt/MegaRAID/storcli/storcli64
+# CONSUMERS="--consumer os=/ --consumer mariadb=/var/lib/docker/volumes/mariadb/_data"
+EnvironmentFile=-/etc/default/kolla-megaraid-snapshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/kolla-host-exporter/tools/megaraid_snapshot.py --storcli ${STORCLI} $CONSUMERS
+RuntimeDirectory=kolla-megaraid
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+UMask=0077
+TimeoutStartSec=60s
+TimeoutStopSec=3s
+MemoryMax=256M
+# StorCLI needs the pre-existing host controller node and its ioctl permissions.
+# Directory traversal for the configured consumers can require DAC privileges.
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_SYS_ADMIN CAP_SYS_RAWIO
+NoNewPrivileges=yes
+RestrictNamespaces=yes
+SystemCallFilter=~@mount
+# The host's real mount namespace (/proc/self/mountinfo) and its devices must be visible.
+# Filesystem isolation options such as PrivateTmp, PrivateDevices and ProtectSystem
+# would give this process a different view of the consumer mounts.

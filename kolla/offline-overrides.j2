@@ -3,8 +3,8 @@
 ADD prometheus-host-exporter-archive /prometheus-host-exporter-source
 ADD additions-archive /tmp/host-exporter-additions
 RUN python3 -m venv /opt/host-exporter \
-    && /opt/host-exporter/bin/python -m pip --no-index --find-links=/tmp/host-exporter-additions/additions/wheelhouse install 'setuptools==75.8.2' 'wheel==0.45.1' \
-    && /opt/host-exporter/bin/python -m pip --no-index --find-links=/tmp/host-exporter-additions/additions/wheelhouse install --no-build-isolation /prometheus-host-exporter-source/* \
+    && /opt/host-exporter/bin/python -m pip install --no-index --find-links=/tmp/host-exporter-additions/additions/wheelhouse 'setuptools==75.8.2' 'wheel==0.45.1' \
+    && /opt/host-exporter/bin/python -m pip install --no-index --find-links=/tmp/host-exporter-additions/additions/wheelhouse --no-build-isolation /prometheus-host-exporter-source/* \
     && mkdir -p /etc/host-exporter \
     && chown prometheus: /etc/host-exporter
 {% endblock %}

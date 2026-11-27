@@ -1,0 +1,5 @@
+# Merge into this host's prometheus-host-exporter config.yml.
+# The host timer writes /run/kolla-megaraid/status.json.
+collectors:
+  megaraid:
+    enabled: true

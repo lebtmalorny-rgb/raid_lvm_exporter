@@ -1,0 +1,37 @@
+groups:
+  - name: kolla-host-megaraid
+    interval: 30s
+    rules:
+      # A partial capture can still confirm a VD state. The exporter withdraws
+      # expired observations. An offline VD can also lose all Linux bindings.
+      - record: kolla_host_megaraid:volume_state
+        expr: |
+          (
+            (kolla_host_megaraid_consumer_volume_info == 1)
+            * on (host, job, instance, controller, vd) group_left (dg, state)
+            (kolla_host_megaraid_volume_state_info == 1)
+          )
+          or on (host, job, instance, controller, vd)
+          (kolla_host_megaraid_volume_state_info == 1)
+
+      - alert: KollaHostMegaRAIDVolumeDegraded
+        expr: kolla_host_megaraid:volume_state{state=~"degraded|partially_degraded"}
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'MegaRAID {{ $labels.host }}/c{{ $labels.controller }}/v{{ $labels.vd }} is {{ $labels.state }}{{ with $labels.consumer }} (consumer {{ . }}){{ end }}'
+
+      - alert: KollaHostMegaRAIDVolumeOffline
+        expr: kolla_host_megaraid:volume_state{state="offline"}
+        labels: {severity: critical}
+        annotations:
+          summary: 'MegaRAID {{ $labels.host }}/c{{ $labels.controller }}/v{{ $labels.vd }} is {{ $labels.state }}{{ with $labels.consumer }} (consumer {{ . }}){{ end }}'
+
+      - alert: KollaHostMegaRAIDSourceUnavailable
+        expr: |
+          max without (collector) (kolla_host_collector_enabled{collector="megaraid"} == 1)
+          unless on (host, job, instance) (kolla_host_megaraid_source_up == 1)
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: 'StorCLI data incomplete or unavailable on {{ $labels.host }}'
