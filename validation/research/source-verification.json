@@ -1,0 +1,50 @@
+[
+  {
+    "release": "ks2026.2",
+    "file": "admin_ui_backend/managers/hypervisors.py",
+    "image_config": "blobs/sha256/afd9ea08619f3c1bf42f668d7550305df20ece0ee1fbdea21c85d4c490fa2bc6",
+    "layer": "blobs/sha256/e828a33928728e834a578714dac77b036ba551654827c51490ab9c126dcdc428",
+    "sha256": "51efbdbc417dea5077dd1cf774deb54c9fdb47217c92c7c2074e8ad5ae362e4b",
+    "source_matches_installed": true
+  },
+  {
+    "release": "ks2026.2",
+    "file": "admin_ui_backend/prometheus_client.py",
+    "image_config": "blobs/sha256/afd9ea08619f3c1bf42f668d7550305df20ece0ee1fbdea21c85d4c490fa2bc6",
+    "layer": "blobs/sha256/e828a33928728e834a578714dac77b036ba551654827c51490ab9c126dcdc428",
+    "sha256": "0da752fec5ee0e23003fa0c3d241fed99a73293b27e5c68a019f5aff465bea89",
+    "source_matches_installed": true
+  },
+  {
+    "release": "ks2026.2",
+    "file": "admin_ui_backend/routers/v1/hypervisors.py",
+    "image_config": "blobs/sha256/afd9ea08619f3c1bf42f668d7550305df20ece0ee1fbdea21c85d4c490fa2bc6",
+    "layer": "blobs/sha256/e828a33928728e834a578714dac77b036ba551654827c51490ab9c126dcdc428",
+    "sha256": "c815c97e57e7a07f3ad7a29fdd890e06a5b38f3b338f79065e3b726b8068c90b",
+    "source_matches_installed": true
+  },
+  {
+    "release": "ks2025.2.2",
+    "file": "admin_ui_backend/managers/hypervisors.py",
+    "image_config": "blobs/sha256/45d998043bbcce6e59d496e16711d69232189efcb9dfabb19c43bca6d3e66313",
+    "layer": "blobs/sha256/4465013a1845963e1a4f26c6bbff6604c7cffe13cec7912aa79f449033c993bd",
+    "sha256": "7d94ae0c641677e1164053529952461c5496f80cf00daec3a9887a469405e9e5",
+    "source_matches_installed": true
+  },
+  {
+    "release": "ks2025.2.2",
+    "file": "admin_ui_backend/prometheus_client.py",
+    "image_config": "blobs/sha256/45d998043bbcce6e59d496e16711d69232189efcb9dfabb19c43bca6d3e66313",
+    "layer": "blobs/sha256/4465013a1845963e1a4f26c6bbff6604c7cffe13cec7912aa79f449033c993bd",
+    "sha256": "1d9e51bb4103d96000460b013fe01cc33ac5c9cfc653286fc0e3dc565a862907",
+    "source_matches_installed": true
+  },
+  {
+    "release": "ks2025.2.2",
+    "file": "admin_ui_backend/routers/hypervisors.py",
+    "image_config": "blobs/sha256/45d998043bbcce6e59d496e16711d69232189efcb9dfabb19c43bca6d3e66313",
+    "layer": "blobs/sha256/4465013a1845963e1a4f26c6bbff6604c7cffe13cec7912aa79f449033c993bd",
+    "sha256": "af0b8981afea7da0e1a1872cecb7da9e8910b1d234826ba794151d1b293c69d7",
+    "source_matches_installed": true
+  }
+]

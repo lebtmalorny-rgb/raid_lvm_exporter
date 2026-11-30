@@ -1,0 +1,159 @@
+{
+  "status": "partial",
+  "items": [
+    {
+      "controller": 0,
+      "pci_address": "0000:c1:00.0",
+      "volumes": [
+        {
+          "vd": 229,
+          "dg": 10,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 11,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 230,
+          "dg": 9,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 10,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 231,
+          "dg": 8,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 9,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 232,
+          "dg": 7,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 8,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 233,
+          "dg": 6,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 7,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 234,
+          "dg": 5,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 6,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 235,
+          "dg": 4,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 5,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 236,
+          "dg": 3,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 4,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 237,
+          "dg": 2,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 3,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 238,
+          "dg": 1,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 2,
+              "state": "Onln"
+            }
+          ]
+        },
+        {
+          "vd": 239,
+          "dg": 0,
+          "raid": "RAID0",
+          "state": "Optl",
+          "members": [
+            {
+              "enclosure": 251,
+              "slot": 1,
+              "state": "Onln"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "reason": "c0: unmatched volume identities"
+    }
+  ]
+}

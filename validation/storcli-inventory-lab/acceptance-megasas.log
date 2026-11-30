@@ -1,0 +1,278 @@
+241051ad765044a4c16ce26b3fb18a61b70593c1b61d9d781d1c352a65c8dc65  tools/acceptance.sh
+85546392cfe11cbdee64410642c3bc1f11fa32e78d7367411ac9a2de7ca05a66  tools/storage_inventory.py
+9c68776649b25a14be5b9fe3a748d5c6c59f7729a69396129deb521efaba185b  src/kolla_host_exporter/collectors/disk.py
+d67736fde7f4c6515b3b1b4295565b4c9dc076a37e1402f4bbfe9cc6c0c46e68  src/kolla_host_exporter/collectors/mdraid.py
+QEMU emulator version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+6.1.0-56-arm64
+PCI diagnostic
+/sys/bus/pci/devices/0000:00:00.0 0x060000 0x1b36 0x0008
+/sys/bus/pci/devices/0000:00:03.0 0x010400 0x1000 0x0079 ../../../../../bus/pci/drivers/megaraid_sas
+[    2.373374] megaraid_sas 0000:00:03.0: enabling device (0000 -> 0002)
+[    2.374989] megaraid_sas 0000:00:03.0: BAR:0x1  BAR's base_addr(phys):0x0000000010040000  mapped virt_addr:0x000000001f75f192
+[    2.375129] megaraid_sas 0000:00:03.0: FW now in Ready state
+[    2.375260] megaraid_sas 0000:00:03.0: 63 bit DMA mask and 32 bit consistent mask
+[    2.379349] megaraid_sas 0000:00:03.0: requested/available msix 1/1 poll_queue 0
+[    2.379397] megaraid_sas 0000:00:03.0: current msix/online cpus	: (1/2)
+[    2.379410] megaraid_sas 0000:00:03.0: RDPQ mode	: (disabled)
+[    2.381736] megaraid_sas 0000:00:03.0: controller type	: MR(512MB)
+[    2.381754] megaraid_sas 0000:00:03.0: Online Controller Reset(OCR)	: Enabled
+[    2.381762] megaraid_sas 0000:00:03.0: Secure JBOD support	: No
+[    2.381770] megaraid_sas 0000:00:03.0: NVMe passthru support	: No
+[    2.381777] megaraid_sas 0000:00:03.0: FW provided TM TaskAbort/Reset timeout	: 0 secs/0 secs
+[    2.381786] megaraid_sas 0000:00:03.0: JBOD sequence map support	: No
+[    2.381793] megaraid_sas 0000:00:03.0: PCI Lane Margining support	: No
+[    2.381830] megaraid_sas 0000:00:03.0: megasas_init_mfi: fw_support_ieee=67108864
+[    2.382098] megaraid_sas 0000:00:03.0: INIT adapter done
+[    2.382118] megaraid_sas 0000:00:03.0: JBOD sequence map is disabled megasas_setup_jbod_map 5802
+[    2.383029] megaraid_sas 0000:00:03.0: pci id		: (0x1000)/(0x0079)/(0x1000)/(0x9261)
+[    2.383046] megaraid_sas 0000:00:03.0: unevenspan support	: no
+[    2.383055] megaraid_sas 0000:00:03.0: firmware crash dump	: no
+[    2.383064] megaraid_sas 0000:00:03.0: JBOD sequence map	: disabled
+[    2.383120] megaraid_sas 0000:00:03.0: Max firmware commands: 1007 shared with default hw_queues = 1 poll_queues 0
+[    2.383140] scsi host0: Avago SAS based MegaRAID driver
+[    2.402896] scsi 0:2:0:0: Direct-Access     QEMU     QEMU HARDDISK    2.5+ PQ: 0 ANSI: 5
+[    2.436392] sd 0:2:0:0: [sda] Attached SCSI disk
+Linux SCSI identity: naa.5000000000000001
+Visible disk /sys/devices/platform/3f000000.pcie/pci0000:00/0000:00:03.0/host0/target0:2:0/0:2:0:0/block/sda
+Inventory credentials 65534 65534 [] CapEff:	0000000000000000
+STORAGE_OBSERVATION {"stage":"megasas","uid":65534,"gid":65534,"exit":0,"report":{"schema_version":1,"collected_at":"2026-11-26T11:14:54.632529+00:00","status":"ok","pci_controllers":{"status":"ok","items":[{"address":"0000:00:03.0","class":"0x010400","vendor":"0x1000","device":"0x0079","subsystem_vendor":"0x1000","subsystem_device":"0x9261","driver":"megaraid_sas","physical_membership":"unknown"}],"errors":[]},"block_devices":{"status":"ok","items":[{"name":"sda","major_minor":"8:0","pci_controller":"0000:00:03.0","kind":"disk","backed_by":[],"rotational":1}],"errors":[]},"linux_md":{"source":"ok","items":[]},"consumers":[{"name":"lab","path":"/srv/data/volumes","mountpoint":"/srv/data","block_device":"sda","devices":["sda"],"arrays":[],"status":"mapped","major_minor":"8:0"}]}}
+STORAGE_PASS megasas
+STORCLI_LAB matched 0  {
+  "schema_version": 1,
+  "collected_at": "2026-11-26T11:14:55.692285+00:00",
+  "status": "ok",
+  "pci_controllers": {
+    "status": "ok",
+    "items": [
+      {
+        "address": "0000:00:03.0",
+        "class": "0x010400",
+        "vendor": "0x1000",
+        "device": "0x0079",
+        "subsystem_vendor": "0x1000",
+        "subsystem_device": "0x9261",
+        "driver": "megaraid_sas",
+        "physical_membership": "reported"
+      }
+    ],
+    "errors": []
+  },
+  "block_devices": {
+    "status": "ok",
+    "items": [
+      {
+        "name": "sda",
+        "major_minor": "8:0",
+        "pci_controller": "0000:00:03.0",
+        "kind": "disk",
+        "backed_by": [],
+        "rotational": 1
+      }
+    ],
+    "errors": []
+  },
+  "linux_md": {
+    "source": "ok",
+    "items": []
+  },
+  "consumers": [
+    {
+      "name": "db",
+      "path": "/srv/data/volumes",
+      "mountpoint": "/srv/data",
+      "block_device": "sda",
+      "devices": [
+        "sda"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "8:0",
+      "storcli_volumes": [
+        {
+          "device": "sda",
+          "controller": 0,
+          "vd": 0
+        }
+      ]
+    }
+  ],
+  "storcli": {
+    "status": "ok",
+    "items": [
+      {
+        "controller": 0,
+        "pci_address": "0000:00:03.0",
+        "volumes": [
+          {
+            "vd": 0,
+            "dg": 0,
+            "raid": "RAID1",
+            "state": "Dgrd",
+            "members": [
+              {
+                "enclosure": 32,
+                "slot": 4,
+                "state": "Onln"
+              }
+            ],
+            "linux_device": "sda",
+            "linux_binding": "matched"
+          }
+        ],
+        "linux_controller_verified": true
+      }
+    ],
+    "errors": []
+  }
+}
+
+STORCLI_LAB mismatch 1  {
+  "schema_version": 1,
+  "collected_at": "2026-11-26T11:14:56.384957+00:00",
+  "status": "partial",
+  "pci_controllers": {
+    "status": "ok",
+    "items": [
+      {
+        "address": "0000:00:03.0",
+        "class": "0x010400",
+        "vendor": "0x1000",
+        "device": "0x0079",
+        "subsystem_vendor": "0x1000",
+        "subsystem_device": "0x9261",
+        "driver": "megaraid_sas",
+        "physical_membership": "unknown"
+      }
+    ],
+    "errors": []
+  },
+  "block_devices": {
+    "status": "ok",
+    "items": [
+      {
+        "name": "sda",
+        "major_minor": "8:0",
+        "pci_controller": "0000:00:03.0",
+        "kind": "disk",
+        "backed_by": [],
+        "rotational": 1
+      }
+    ],
+    "errors": []
+  },
+  "linux_md": {
+    "source": "ok",
+    "items": []
+  },
+  "consumers": [
+    {
+      "name": "db",
+      "path": "/srv/data/volumes",
+      "mountpoint": "/srv/data",
+      "block_device": "sda",
+      "devices": [
+        "sda"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "8:0",
+      "storcli_volumes": []
+    }
+  ],
+  "storcli": {
+    "status": "ok",
+    "items": [
+      {
+        "controller": 0,
+        "pci_address": "0000:00:03.0",
+        "volumes": [
+          {
+            "vd": 0,
+            "dg": 0,
+            "raid": "RAID1",
+            "state": "Dgrd",
+            "members": [
+              {
+                "enclosure": 32,
+                "slot": 4,
+                "state": "Onln"
+              }
+            ],
+            "linux_device": null,
+            "linux_binding": "no_matching_identifier"
+          }
+        ],
+        "linux_controller_verified": true
+      }
+    ],
+    "errors": []
+  }
+}
+
+STORCLI_LAB unavailable 1  {
+  "schema_version": 1,
+  "collected_at": "2026-11-26T11:14:57.005025+00:00",
+  "status": "partial",
+  "pci_controllers": {
+    "status": "ok",
+    "items": [
+      {
+        "address": "0000:00:03.0",
+        "class": "0x010400",
+        "vendor": "0x1000",
+        "device": "0x0079",
+        "subsystem_vendor": "0x1000",
+        "subsystem_device": "0x9261",
+        "driver": "megaraid_sas",
+        "physical_membership": "unknown"
+      }
+    ],
+    "errors": []
+  },
+  "block_devices": {
+    "status": "ok",
+    "items": [
+      {
+        "name": "sda",
+        "major_minor": "8:0",
+        "pci_controller": "0000:00:03.0",
+        "kind": "disk",
+        "backed_by": [],
+        "rotational": 1
+      }
+    ],
+    "errors": []
+  },
+  "linux_md": {
+    "source": "ok",
+    "items": []
+  },
+  "consumers": [
+    {
+      "name": "db",
+      "path": "/srv/data/volumes",
+      "mountpoint": "/srv/data",
+      "block_device": "sda",
+      "devices": [
+        "sda"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "8:0",
+      "storcli_volumes": []
+    }
+  ],
+  "storcli": {
+    "status": "unavailable",
+    "items": [],
+    "errors": [
+      {
+        "reason": "not_found"
+      }
+    ]
+  }
+}
+
+STORCLI_LAB_PASS
+STORAGE_VM_ACCEPTANCE_OK
+[    6.113501] reboot: Power down

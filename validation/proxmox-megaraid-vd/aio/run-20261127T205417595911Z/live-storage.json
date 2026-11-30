@@ -1,0 +1,142 @@
+{
+  "host": "aio.example.test",
+  "uuid": "00000000-0000-4000-8000-000000000002",
+  "at": "2026-11-27T20:59:28.477259+00:00",
+  "inventory_status": "ok",
+  "consumers": [
+    {
+      "name": "os",
+      "path": "/",
+      "mountpoint": "/",
+      "block_device": "dm-0",
+      "devices": [
+        "sdb"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "253:0"
+    },
+    {
+      "name": "mariadb-data",
+      "path": "/var/lib/docker/volumes/mariadb/_data",
+      "mountpoint": "/",
+      "block_device": "dm-0",
+      "devices": [
+        "sdb"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "253:0"
+    },
+    {
+      "name": "nova-data",
+      "path": "/var/lib/docker/volumes/nova_compute/_data",
+      "mountpoint": "/",
+      "block_device": "dm-0",
+      "devices": [
+        "sdb"
+      ],
+      "arrays": [],
+      "status": "mapped",
+      "major_minor": "253:0"
+    }
+  ],
+  "disk_collector": [
+    {
+      "name": "os",
+      "path": "/",
+      "mountpoint": "/",
+      "devices": [
+        "sdb"
+      ],
+      "controllers": [],
+      "arrays": [],
+      "status": "mapped"
+    },
+    {
+      "name": "mariadb-data",
+      "path": "/var/lib/docker/volumes/mariadb/_data",
+      "mountpoint": "/",
+      "devices": [
+        "sdb"
+      ],
+      "controllers": [],
+      "arrays": [],
+      "status": "mapped"
+    },
+    {
+      "name": "nova-data",
+      "path": "/var/lib/docker/volumes/nova_compute/_data",
+      "mountpoint": "/",
+      "devices": [
+        "sdb"
+      ],
+      "controllers": [],
+      "arrays": [],
+      "status": "mapped"
+    }
+  ],
+  "linux_md": {
+    "source": "ok",
+    "items": []
+  },
+  "pci_controllers": {
+    "status": "ok",
+    "items": [
+      {
+        "address": "0000:00:01.1",
+        "class": "0x010180",
+        "vendor": "0x8086",
+        "device": "0x7010",
+        "subsystem_vendor": "0x1af4",
+        "subsystem_device": "0x1100",
+        "driver": "ata_piix"
+      },
+      {
+        "address": "0000:01:01.0",
+        "class": "0x010000",
+        "vendor": "0x1af4",
+        "device": "0x1004",
+        "subsystem_vendor": "0x1af4",
+        "subsystem_device": "0x0008",
+        "driver": "virtio-pci"
+      },
+      {
+        "address": "0000:01:02.0",
+        "class": "0x010000",
+        "vendor": "0x1af4",
+        "device": "0x1004",
+        "subsystem_vendor": "0x1af4",
+        "subsystem_device": "0x0008",
+        "driver": "virtio-pci"
+      }
+    ],
+    "errors": []
+  },
+  "pvs": [
+    {
+      "vg_name": "cinder-volumes",
+      "pv_name": "/dev/sda"
+    },
+    {
+      "vg_name": "rl_192",
+      "pv_name": "/dev/sdb2"
+    }
+  ],
+  "disks": [
+    {
+      "name": "sda",
+      "type": "disk",
+      "size": 34359738368,
+      "rota": true,
+      "model": "QEMU HARDDISK"
+    },
+    {
+      "name": "sdb",
+      "type": "disk",
+      "size": 128849018880,
+      "rota": true,
+      "model": "QEMU HARDDISK"
+    }
+  ]
+}

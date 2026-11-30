@@ -1,0 +1,20 @@
+collectors:
+  hardware:
+    enabled: false
+  network:
+    enabled: true
+  ovs:
+    enabled: true
+  packages:
+    enabled: false
+  processes:
+    enabled: false
+host:
+  name: fixture-compute
+  node_instance: khe-network-node:9100
+http:
+  listen: 0.0.0.0
+paths:
+  etc: /fixtures/etc
+  proc: /fixtures/proc
+  sys: /fixtures/sys

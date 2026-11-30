@@ -1,0 +1,617 @@
+{
+    "built": [
+        {
+            "name": "prometheus-host-exporter"
+        }
+    ],
+    "failed": [],
+    "not_matched": [
+        {
+            "name": "aodh-api"
+        },
+        {
+            "name": "aodh-base"
+        },
+        {
+            "name": "aodh-evaluator"
+        },
+        {
+            "name": "aodh-expirer"
+        },
+        {
+            "name": "aodh-listener"
+        },
+        {
+            "name": "aodh-notifier"
+        },
+        {
+            "name": "barbican-api"
+        },
+        {
+            "name": "barbican-base"
+        },
+        {
+            "name": "barbican-keystone-listener"
+        },
+        {
+            "name": "barbican-worker"
+        },
+        {
+            "name": "blazar-api"
+        },
+        {
+            "name": "blazar-base"
+        },
+        {
+            "name": "blazar-manager"
+        },
+        {
+            "name": "ceilometer-base"
+        },
+        {
+            "name": "ceilometer-central"
+        },
+        {
+            "name": "ceilometer-compute"
+        },
+        {
+            "name": "ceilometer-ipmi"
+        },
+        {
+            "name": "ceilometer-notification"
+        },
+        {
+            "name": "cinder-api"
+        },
+        {
+            "name": "cinder-backup"
+        },
+        {
+            "name": "cinder-base"
+        },
+        {
+            "name": "cinder-scheduler"
+        },
+        {
+            "name": "cinder-volume"
+        },
+        {
+            "name": "cloudkitty-api"
+        },
+        {
+            "name": "cloudkitty-base"
+        },
+        {
+            "name": "cloudkitty-processor"
+        },
+        {
+            "name": "collectd"
+        },
+        {
+            "name": "cron"
+        },
+        {
+            "name": "cyborg-agent"
+        },
+        {
+            "name": "cyborg-api"
+        },
+        {
+            "name": "cyborg-base"
+        },
+        {
+            "name": "cyborg-conductor"
+        },
+        {
+            "name": "designate-api"
+        },
+        {
+            "name": "designate-backend-bind9"
+        },
+        {
+            "name": "designate-base"
+        },
+        {
+            "name": "designate-central"
+        },
+        {
+            "name": "designate-mdns"
+        },
+        {
+            "name": "designate-producer"
+        },
+        {
+            "name": "designate-sink"
+        },
+        {
+            "name": "designate-worker"
+        },
+        {
+            "name": "dnsmasq"
+        },
+        {
+            "name": "etcd"
+        },
+        {
+            "name": "fluentd"
+        },
+        {
+            "name": "glance-api"
+        },
+        {
+            "name": "glance-base"
+        },
+        {
+            "name": "gnocchi-api"
+        },
+        {
+            "name": "gnocchi-base"
+        },
+        {
+            "name": "gnocchi-metricd"
+        },
+        {
+            "name": "gnocchi-statsd"
+        },
+        {
+            "name": "grafana"
+        },
+        {
+            "name": "hacluster-base"
+        },
+        {
+            "name": "hacluster-corosync"
+        },
+        {
+            "name": "hacluster-pacemaker"
+        },
+        {
+            "name": "hacluster-pacemaker-remote"
+        },
+        {
+            "name": "hacluster-pcs"
+        },
+        {
+            "name": "haproxy"
+        },
+        {
+            "name": "haproxy-ssh"
+        },
+        {
+            "name": "heat-api"
+        },
+        {
+            "name": "heat-api-cfn"
+        },
+        {
+            "name": "heat-base"
+        },
+        {
+            "name": "heat-engine"
+        },
+        {
+            "name": "horizon"
+        },
+        {
+            "name": "influxdb"
+        },
+        {
+            "name": "ironic-api"
+        },
+        {
+            "name": "ironic-base"
+        },
+        {
+            "name": "ironic-conductor"
+        },
+        {
+            "name": "ironic-inspector"
+        },
+        {
+            "name": "ironic-neutron-agent"
+        },
+        {
+            "name": "ironic-prometheus-exporter"
+        },
+        {
+            "name": "ironic-pxe"
+        },
+        {
+            "name": "iscsid"
+        },
+        {
+            "name": "keepalived"
+        },
+        {
+            "name": "keystone"
+        },
+        {
+            "name": "keystone-base"
+        },
+        {
+            "name": "keystone-fernet"
+        },
+        {
+            "name": "keystone-ssh"
+        },
+        {
+            "name": "kolla-toolbox"
+        },
+        {
+            "name": "kuryr-base"
+        },
+        {
+            "name": "kuryr-libnetwork"
+        },
+        {
+            "name": "letsencrypt-base"
+        },
+        {
+            "name": "letsencrypt-lego"
+        },
+        {
+            "name": "letsencrypt-webserver"
+        },
+        {
+            "name": "magnum-api"
+        },
+        {
+            "name": "magnum-base"
+        },
+        {
+            "name": "magnum-conductor"
+        },
+        {
+            "name": "manila-api"
+        },
+        {
+            "name": "manila-base"
+        },
+        {
+            "name": "manila-data"
+        },
+        {
+            "name": "manila-scheduler"
+        },
+        {
+            "name": "manila-share"
+        },
+        {
+            "name": "mariadb-base"
+        },
+        {
+            "name": "mariadb-clustercheck"
+        },
+        {
+            "name": "mariadb-server"
+        },
+        {
+            "name": "masakari-api"
+        },
+        {
+            "name": "masakari-base"
+        },
+        {
+            "name": "masakari-engine"
+        },
+        {
+            "name": "masakari-monitors"
+        },
+        {
+            "name": "memcached"
+        },
+        {
+            "name": "mistral-api"
+        },
+        {
+            "name": "mistral-base"
+        },
+        {
+            "name": "mistral-engine"
+        },
+        {
+            "name": "mistral-event-engine"
+        },
+        {
+            "name": "mistral-executor"
+        },
+        {
+            "name": "multipathd"
+        },
+        {
+            "name": "neutron-base"
+        },
+        {
+            "name": "neutron-bgp-dragent"
+        },
+        {
+            "name": "neutron-dhcp-agent"
+        },
+        {
+            "name": "neutron-infoblox-ipam-agent"
+        },
+        {
+            "name": "neutron-l3-agent"
+        },
+        {
+            "name": "neutron-metadata-agent"
+        },
+        {
+            "name": "neutron-metering-agent"
+        },
+        {
+            "name": "neutron-mlnx-agent"
+        },
+        {
+            "name": "neutron-openvswitch-agent"
+        },
+        {
+            "name": "neutron-ovn-agent"
+        },
+        {
+            "name": "neutron-server"
+        },
+        {
+            "name": "neutron-sriov-agent"
+        },
+        {
+            "name": "nova-api"
+        },
+        {
+            "name": "nova-base"
+        },
+        {
+            "name": "nova-compute"
+        },
+        {
+            "name": "nova-compute-ironic"
+        },
+        {
+            "name": "nova-conductor"
+        },
+        {
+            "name": "nova-libvirt"
+        },
+        {
+            "name": "nova-novncproxy"
+        },
+        {
+            "name": "nova-scheduler"
+        },
+        {
+            "name": "nova-serialproxy"
+        },
+        {
+            "name": "nova-spicehtml5proxy"
+        },
+        {
+            "name": "nova-ssh"
+        },
+        {
+            "name": "octavia-api"
+        },
+        {
+            "name": "octavia-base"
+        },
+        {
+            "name": "octavia-driver-agent"
+        },
+        {
+            "name": "octavia-health-manager"
+        },
+        {
+            "name": "octavia-housekeeping"
+        },
+        {
+            "name": "octavia-worker"
+        },
+        {
+            "name": "opensearch"
+        },
+        {
+            "name": "opensearch-dashboards"
+        },
+        {
+            "name": "openstack-base"
+        },
+        {
+            "name": "openvswitch-base"
+        },
+        {
+            "name": "openvswitch-db-server"
+        },
+        {
+            "name": "openvswitch-vswitchd"
+        },
+        {
+            "name": "ovn-base"
+        },
+        {
+            "name": "ovn-controller"
+        },
+        {
+            "name": "ovn-nb-db-server"
+        },
+        {
+            "name": "ovn-northd"
+        },
+        {
+            "name": "ovn-sb-db-relay"
+        },
+        {
+            "name": "ovn-sb-db-server"
+        },
+        {
+            "name": "ovsdpdk"
+        },
+        {
+            "name": "ovsdpdk-db"
+        },
+        {
+            "name": "ovsdpdk-vswitchd"
+        },
+        {
+            "name": "placement-api"
+        },
+        {
+            "name": "placement-base"
+        },
+        {
+            "name": "prometheus-alertmanager"
+        },
+        {
+            "name": "prometheus-blackbox-exporter"
+        },
+        {
+            "name": "prometheus-cadvisor"
+        },
+        {
+            "name": "prometheus-elasticsearch-exporter"
+        },
+        {
+            "name": "prometheus-libvirt-exporter"
+        },
+        {
+            "name": "prometheus-memcached-exporter"
+        },
+        {
+            "name": "prometheus-mtail"
+        },
+        {
+            "name": "prometheus-mysqld-exporter"
+        },
+        {
+            "name": "prometheus-node-exporter"
+        },
+        {
+            "name": "prometheus-openstack-exporter"
+        },
+        {
+            "name": "prometheus-ovn-exporter"
+        },
+        {
+            "name": "prometheus-server"
+        },
+        {
+            "name": "proxysql"
+        },
+        {
+            "name": "proxysql-3"
+        },
+        {
+            "name": "rabbitmq"
+        },
+        {
+            "name": "rabbitmq-4-1"
+        },
+        {
+            "name": "redis"
+        },
+        {
+            "name": "redis-base"
+        },
+        {
+            "name": "redis-sentinel"
+        },
+        {
+            "name": "skyline-apiserver"
+        },
+        {
+            "name": "skyline-base"
+        },
+        {
+            "name": "skyline-console"
+        },
+        {
+            "name": "tacker-base"
+        },
+        {
+            "name": "tacker-conductor"
+        },
+        {
+            "name": "tacker-server"
+        },
+        {
+            "name": "telegraf"
+        },
+        {
+            "name": "tgtd"
+        },
+        {
+            "name": "trove-api"
+        },
+        {
+            "name": "trove-base"
+        },
+        {
+            "name": "trove-conductor"
+        },
+        {
+            "name": "trove-guestagent"
+        },
+        {
+            "name": "trove-taskmanager"
+        },
+        {
+            "name": "valkey-base"
+        },
+        {
+            "name": "valkey-sentinel"
+        },
+        {
+            "name": "valkey-server"
+        },
+        {
+            "name": "venus-api"
+        },
+        {
+            "name": "venus-base"
+        },
+        {
+            "name": "venus-manager"
+        },
+        {
+            "name": "watcher-api"
+        },
+        {
+            "name": "watcher-applier"
+        },
+        {
+            "name": "watcher-base"
+        },
+        {
+            "name": "watcher-engine"
+        },
+        {
+            "name": "zun-api"
+        },
+        {
+            "name": "zun-base"
+        },
+        {
+            "name": "zun-cni-daemon"
+        },
+        {
+            "name": "zun-compute"
+        },
+        {
+            "name": "zun-wsproxy"
+        }
+    ],
+    "skipped": [
+        {
+            "name": "base"
+        },
+        {
+            "name": "prometheus-base"
+        }
+    ],
+    "unbuildable": [
+        {
+            "name": "bifrost-base"
+        },
+        {
+            "name": "bifrost-deploy"
+        }
+    ]
+}

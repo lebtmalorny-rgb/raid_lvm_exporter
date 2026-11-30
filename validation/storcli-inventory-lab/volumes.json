@@ -1,0 +1,35 @@
+{
+  "Controllers": [
+    {
+      "Command Status": {
+        "Controller": 0,
+        "Status": "Success",
+        "Description": "None"
+      },
+      "Response Data": {
+        "/c0/v0": [
+          {
+            "DG/VD": "0/0",
+            "TYPE": "RAID1",
+            "State": "Dgrd",
+            "Access": "RW",
+            "Size": "64 MB"
+          }
+        ],
+        "PDs for VD 0": [
+          {
+            "EID:Slt": "32:4",
+            "DID": 7,
+            "State": "Onln",
+            "DG": 0
+          }
+        ],
+        "VD0 Properties": {
+          "SCSI NAA Id": "5000000000000001",
+          "Number of Drives Per Span": 2,
+          "Span Depth": 1
+        }
+      }
+    }
+  ]
+}

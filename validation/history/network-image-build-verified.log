@@ -1,0 +1,249 @@
+* Getting build dependencies for sdist...
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+* Building sdist...
+running sdist
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+running check
+creating kolla_host_exporter-0.2.0
+creating kolla_host_exporter-0.2.0/docs
+creating kolla_host_exporter-0.2.0/docs/superpowers/plans
+creating kolla_host_exporter-0.2.0/docs/superpowers/specs
+creating kolla_host_exporter-0.2.0/examples
+creating kolla_host_exporter-0.2.0/integration/kolla-ansible
+creating kolla_host_exporter-0.2.0/kolla
+creating kolla_host_exporter-0.2.0/kolla/docker/prometheus-host-exporter
+creating kolla_host_exporter-0.2.0/kolla/docker/prometheus-host-network-reader
+creating kolla_host_exporter-0.2.0/monitoring
+creating kolla_host_exporter-0.2.0/monitoring/profiles
+creating kolla_host_exporter-0.2.0/schemas
+creating kolla_host_exporter-0.2.0/src/kolla_host_exporter
+creating kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+creating kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+creating kolla_host_exporter-0.2.0/tests
+creating kolla_host_exporter-0.2.0/tests/fixtures/ovs
+creating kolla_host_exporter-0.2.0/tests/runtime
+creating kolla_host_exporter-0.2.0/tools
+copying files to kolla_host_exporter-0.2.0...
+copying LICENSE -> kolla_host_exporter-0.2.0
+copying MANIFEST.in -> kolla_host_exporter-0.2.0
+copying README.md -> kolla_host_exporter-0.2.0
+copying pyproject.toml -> kolla_host_exporter-0.2.0
+copying requirements-dev.txt -> kolla_host_exporter-0.2.0
+copying requirements.txt -> kolla_host_exporter-0.2.0
+copying versions.json -> kolla_host_exporter-0.2.0
+copying docs/acceptance.md -> kolla_host_exporter-0.2.0/docs
+copying docs/build.md -> kolla_host_exporter-0.2.0/docs
+copying docs/deploy.md -> kolla_host_exporter-0.2.0/docs
+copying docs/metrics.md -> kolla_host_exporter-0.2.0/docs
+copying docs/network-diagnostics-research.md -> kolla_host_exporter-0.2.0/docs
+copying docs/network-diagnostics.md -> kolla_host_exporter-0.2.0/docs
+copying docs/network-validation.md -> kolla_host_exporter-0.2.0/docs
+copying docs/review.md -> kolla_host_exporter-0.2.0/docs
+copying docs/validation.md -> kolla_host_exporter-0.2.0/docs
+copying docs/superpowers/plans/2026-10-28-kolla-host-exporter.md -> kolla_host_exporter-0.2.0/docs/superpowers/plans
+copying docs/superpowers/plans/2026-10-29-network-diagnostics.md -> kolla_host_exporter-0.2.0/docs/superpowers/plans
+copying docs/superpowers/specs/2026-10-28-kolla-host-exporter-design.md -> kolla_host_exporter-0.2.0/docs/superpowers/specs
+copying docs/superpowers/specs/2026-10-29-network-diagnostics-design.md -> kolla_host_exporter-0.2.0/docs/superpowers/specs
+copying examples/globals.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/host-exporter-tls.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/host-exporter.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/host-vars-tls.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/multinode -> kolla_host_exporter-0.2.0/examples
+copying examples/network-globals.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/network-host.yml -> kolla_host_exporter-0.2.0/examples
+copying examples/node-systemd.yml -> kolla_host_exporter-0.2.0/examples
+copying integration/kolla-ansible/apply.py -> kolla_host_exporter-0.2.0/integration/kolla-ansible
+copying integration/kolla-ansible/host-exporter.patch -> kolla_host_exporter-0.2.0/integration/kolla-ansible
+copying integration/kolla-ansible/manifest.json -> kolla_host_exporter-0.2.0/integration/kolla-ansible
+copying kolla/kolla-build.conf.example -> kolla_host_exporter-0.2.0/kolla
+copying kolla/offline-overrides.j2 -> kolla_host_exporter-0.2.0/kolla
+copying kolla/docker/prometheus-host-exporter/Dockerfile.j2 -> kolla_host_exporter-0.2.0/kolla/docker/prometheus-host-exporter
+copying kolla/docker/prometheus-host-network-reader/Dockerfile.j2 -> kolla_host_exporter-0.2.0/kolla/docker/prometheus-host-network-reader
+copying monitoring/host-exporter.rules.yml -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/host-overview.json -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/network-ports-bonds.json -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/network-rules.test.yml -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/network.rules.yml -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/rules.test.yml -> kolla_host_exporter-0.2.0/monitoring
+copying monitoring/profiles/README.md -> kolla_host_exporter-0.2.0/monitoring/profiles
+copying monitoring/profiles/ipmi-targets.json -> kolla_host_exporter-0.2.0/monitoring/profiles
+copying monitoring/profiles/network-error-alerts.yml.example -> kolla_host_exporter-0.2.0/monitoring/profiles
+copying monitoring/profiles/optional-sources.yml -> kolla_host_exporter-0.2.0/monitoring/profiles
+copying monitoring/profiles/optional-targets.json -> kolla_host_exporter-0.2.0/monitoring/profiles
+copying schemas/inventory-v1.schema.json -> kolla_host_exporter-0.2.0/schemas
+copying src/kolla_host_exporter/__init__.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/cli.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/config.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/http.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/metrics.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/model.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_config.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_metrics.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_policy.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_reader.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_parser.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_rpc.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/scheduler.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter
+copying src/kolla_host_exporter.egg-info/PKG-INFO -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/SOURCES.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/dependency_links.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/entry_points.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/requires.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/top_level.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter/collectors/__init__.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/common.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/containers.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/hardware.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/network.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/ovs.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/packages.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/processes.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/system.py -> kolla_host_exporter-0.2.0/src/kolla_host_exporter/collectors
+copying tests/conftest.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_collectors.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_config.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_http.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_image.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_integration.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_monitoring.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_network.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_network_monitoring.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_ovs.py -> kolla_host_exporter-0.2.0/tests
+copying tests/test_service.py -> kolla_host_exporter-0.2.0/tests
+copying tests/fixtures/ovs/README.md -> kolla_host_exporter-0.2.0/tests/fixtures/ovs
+copying tests/fixtures/ovs/bond-show.txt -> kolla_host_exporter-0.2.0/tests/fixtures/ovs
+copying tests/fixtures/ovs/lacp-show.txt -> kolla_host_exporter-0.2.0/tests/fixtures/ovs
+copying tests/runtime/ovs_fixture.py -> kolla_host_exporter-0.2.0/tests/runtime
+copying tests/runtime/proxy_probe.py -> kolla_host_exporter-0.2.0/tests/runtime
+copying tools/acceptance.py -> kolla_host_exporter-0.2.0/tools
+copying tools/acceptance.sh -> kolla_host_exporter-0.2.0/tools
+copying tools/bootstrap-dev.sh -> kolla_host_exporter-0.2.0/tools
+copying tools/bootstrap-references.py -> kolla_host_exporter-0.2.0/tools
+copying tools/build-image.sh -> kolla_host_exporter-0.2.0/tools
+copying tools/release.sh -> kolla_host_exporter-0.2.0/tools
+copying tools/verify.sh -> kolla_host_exporter-0.2.0/tools
+copying src/kolla_host_exporter.egg-info/SOURCES.txt -> kolla_host_exporter-0.2.0/src/kolla_host_exporter.egg-info
+Writing kolla_host_exporter-0.2.0/setup.cfg
+Creating tar archive
+removing 'kolla_host_exporter-0.2.0' (and everything under it)
+Successfully built kolla_host_exporter-0.2.0.tar.gz
+INFO:kolla.common.utils:Using engine: docker
+INFO:kolla.common.utils:Found the container image folder at /workspace/kolla-host-exporter/vendor-references/kolla/docker
+INFO:kolla.common.utils:Added image prometheus-host-exporter to queue
+INFO:kolla.common.utils:Attempt number: 1 to run task: BuildTask(prometheus-host-exporter)
+INFO:kolla.common.utils.prometheus-host-exporter:Building started at 2026-10-29 15:41:01.088782
+INFO:kolla.common.utils.prometheus-host-exporter:Step 1/7 : FROM kolla-host-exporter-test/prometheus-base:2025.1-0.2.0-verified
+INFO:kolla.common.utils.prometheus-host-exporter: ---> da52172b96f1
+INFO:kolla.common.utils.prometheus-host-exporter:Step 2/7 : LABEL maintainer="Kolla Project (https://launchpad.net/kolla)" name="prometheus-host-exporter" build-date="20261029"
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Using cache
+INFO:kolla.common.utils.prometheus-host-exporter: ---> 3487be576bb4
+INFO:kolla.common.utils.prometheus-host-exporter:Step 3/7 : USER root
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Using cache
+INFO:kolla.common.utils.prometheus-host-exporter: ---> 6f948c3793d4
+INFO:kolla.common.utils.prometheus-host-exporter:Step 4/7 : RUN apt-get --error-on=any update && apt-get -y install --no-install-recommends python3 python3-venv && apt-get clean && rm -rf /var/lib/apt/lists/*
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Using cache
+INFO:kolla.common.utils.prometheus-host-exporter: ---> f960772df6ee
+INFO:kolla.common.utils.prometheus-host-exporter:Step 5/7 : ADD prometheus-host-exporter-archive /prometheus-host-exporter-source
+INFO:kolla.common.utils.prometheus-host-exporter: ---> 74ee36e26158
+INFO:kolla.common.utils.prometheus-host-exporter:Step 6/7 : RUN python3 -m venv /opt/host-exporter     && /opt/host-exporter/bin/python -m pip --no-cache-dir install 'setuptools==75.8.2' 'wheel==0.45.1'     && /opt/host-exporter/bin/python -m pip --no-cache-dir install --no-build-isolation /prometheus-host-exporter-source/*     && mkdir -p /etc/host-exporter     && chown prometheus: /etc/host-exporter
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Running in cfb82d47d42e
+INFO:kolla.common.utils.prometheus-host-exporter:Collecting setuptools==75.8.2
+INFO:kolla.common.utils.prometheus-host-exporter:  Downloading setuptools-75.8.2-py3-none-any.whl.metadata (6.7 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:Collecting wheel==0.45.1
+INFO:kolla.common.utils.prometheus-host-exporter:  Downloading wheel-0.45.1-py3-none-any.whl.metadata (2.3 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:Downloading setuptools-75.8.2-py3-none-any.whl (1.2 MB)
+INFO:kolla.common.utils.prometheus-host-exporter:   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 1.6 MB/s eta 0:00:00
+INFO:kolla.common.utils.prometheus-host-exporter:Downloading wheel-0.45.1-py3-none-any.whl (72 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 72.5/72.5 kB 3.5 MB/s eta 0:00:00
+INFO:kolla.common.utils.prometheus-host-exporter:Installing collected packages: wheel, setuptools
+INFO:kolla.common.utils.prometheus-host-exporter:Successfully installed setuptools-75.8.2 wheel-0.45.1
+INFO:kolla.common.utils.prometheus-host-exporter:Processing /prometheus-host-exporter-source/kolla_host_exporter-0.2.0
+INFO:kolla.common.utils.prometheus-host-exporter:  Preparing metadata (pyproject.toml): started
+INFO:kolla.common.utils.prometheus-host-exporter:  Preparing metadata (pyproject.toml): finished with status 'done'
+INFO:kolla.common.utils.prometheus-host-exporter:Collecting prometheus-client==0.21.1 (from kolla-host-exporter==0.2.0)
+INFO:kolla.common.utils.prometheus-host-exporter:  Downloading prometheus_client-0.21.1-py3-none-any.whl.metadata (1.8 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:Collecting PyYAML==6.0.2 (from kolla-host-exporter==0.2.0)
+INFO:kolla.common.utils.prometheus-host-exporter:  Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl.metadata (2.1 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:Downloading prometheus_client-0.21.1-py3-none-any.whl (54 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 54.7/54.7 kB 621.4 kB/s eta 0:00:00
+INFO:kolla.common.utils.prometheus-host-exporter:Downloading PyYAML-6.0.2-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (739 kB)
+INFO:kolla.common.utils.prometheus-host-exporter:   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 739.2/739.2 kB 3.3 MB/s eta 0:00:00
+INFO:kolla.common.utils.prometheus-host-exporter:Building wheels for collected packages: kolla-host-exporter
+INFO:kolla.common.utils.prometheus-host-exporter:  Building wheel for kolla-host-exporter (pyproject.toml): started
+INFO:kolla.common.utils.prometheus-host-exporter:  Building wheel for kolla-host-exporter (pyproject.toml): finished with status 'done'
+INFO:kolla.common.utils.prometheus-host-exporter:  Created wheel for kolla-host-exporter: filename=kolla_host_exporter-0.2.0-py3-none-any.whl size=39075 sha256=5608a0b8414a85ef842c1db31b48477c05130469279383cc1b2ffd728c5289eb
+INFO:kolla.common.utils.prometheus-host-exporter:  Stored in directory: /tmp/pip-ephem-wheel-cache-df2u3yhb/wheels/13/cc/be/ae9cfa355d98d646260ef79659affcc64e2d75930898e62822
+INFO:kolla.common.utils.prometheus-host-exporter:Successfully built kolla-host-exporter
+INFO:kolla.common.utils.prometheus-host-exporter:Installing collected packages: PyYAML, prometheus-client, kolla-host-exporter
+INFO:kolla.common.utils.prometheus-host-exporter:Successfully installed PyYAML-6.0.2 kolla-host-exporter-0.2.0 prometheus-client-0.21.1
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Removed intermediate container cfb82d47d42e
+INFO:kolla.common.utils.prometheus-host-exporter: ---> fa79b9176da1
+INFO:kolla.common.utils.prometheus-host-exporter:Step 7/7 : USER prometheus
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Running in 5b1fa1abb551
+INFO:kolla.common.utils.prometheus-host-exporter: ---> Removed intermediate container 5b1fa1abb551
+INFO:kolla.common.utils.prometheus-host-exporter: ---> 9e8d74d3731b
+INFO:kolla.common.utils.prometheus-host-exporter:Successfully built 9e8d74d3731b
+INFO:kolla.common.utils.prometheus-host-exporter:Successfully tagged kolla-host-exporter-test/prometheus-host-exporter:2025.1-0.2.0-verified
+INFO:kolla.common.utils.prometheus-host-exporter:Built at 2026-10-29 15:41:12.478036 (took 0:00:11.389254)
+INFO:kolla.common.utils:Added next task BuildTask(prometheus-host-network-reader) to queue
+INFO:kolla.common.utils:Attempt number: 1 to run task: BuildTask(prometheus-host-network-reader)
+INFO:kolla.common.utils.prometheus-host-network-reader:Building started at 2026-10-29 15:41:12.478669
+INFO:kolla.common.utils.prometheus-host-network-reader:Step 1/3 : FROM kolla-host-exporter-test/prometheus-host-exporter:2025.1-0.2.0-verified
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> 9e8d74d3731b
+INFO:kolla.common.utils.prometheus-host-network-reader:Step 2/3 : LABEL maintainer="Kolla Project (https://launchpad.net/kolla)" name="prometheus-host-network-reader" build-date="20261029"
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> Running in e1fc97cdb7a5
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> Removed intermediate container e1fc97cdb7a5
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> 669827e0bbca
+INFO:kolla.common.utils.prometheus-host-network-reader:Step 3/3 : USER root
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> Running in 98d79607c3f8
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> Removed intermediate container 98d79607c3f8
+INFO:kolla.common.utils.prometheus-host-network-reader: ---> e1ed2b2d984a
+INFO:kolla.common.utils.prometheus-host-network-reader:Successfully built e1ed2b2d984a
+INFO:kolla.common.utils.prometheus-host-network-reader:Successfully tagged kolla-host-exporter-test/prometheus-host-network-reader:2025.1-0.2.0-verified
+INFO:kolla.common.utils.prometheus-host-network-reader:Built at 2026-10-29 16:31:41.620428 (took 0:50:29.141759)
+INFO:kolla.common.utils:=========================
+INFO:kolla.common.utils:Successfully built images
+INFO:kolla.common.utils:=========================
+INFO:kolla.common.utils:prometheus-host-exporter
+INFO:kolla.common.utils:prometheus-host-network-reader
+INFO:kolla.common.utils:===================================
+INFO:kolla.common.utils:Images skipped due to build options
+INFO:kolla.common.utils:===================================
+INFO:kolla.common.utils:base
+INFO:kolla.common.utils:prometheus-base
+INFO:kolla.common.utils:=========================================
+INFO:kolla.common.utils:Images not buildable due to build options
+INFO:kolla.common.utils:=========================================
+INFO:kolla.common.utils:bifrost-base
+INFO:kolla.common.utils:bifrost-deploy
+{"built": [{"name": "prometheus-host-exporter"}, {"name": "prometheus-host-network-reader"}], "failed": [], "not_matched": [{"name": "aodh-api"}, {"name": "aodh-base"}, {"name": "aodh-evaluator"}, {"name": "aodh-expirer"}, {"name": "aodh-listener"}, {"name": "aodh-notifier"}, {"name": "barbican-api"}, {"name": "barbican-base"}, {"name": "barbican-keystone-listener"}, {"name": "barbican-worker"}, {"name": "blazar-api"}, {"name": "blazar-base"}, {"name": "blazar-manager"}, {"name": "ceilometer-base"}, {"name": "ceilometer-central"}, {"name": "ceilometer-compute"}, {"name": "ceilometer-ipmi"}, {"name": "ceilometer-notification"}, {"name": "cinder-api"}, {"name": "cinder-backup"}, {"name": "cinder-base"}, {"name": "cinder-scheduler"}, {"name": "cinder-volume"}, {"name": "cloudkitty-api"}, {"name": "cloudkitty-base"}, {"name": "cloudkitty-processor"}, {"name": "collectd"}, {"name": "cron"}, {"name": "cyborg-agent"}, {"name": "cyborg-api"}, {"name": "cyborg-base"}, {"name": "cyborg-conductor"}, {"name": "designate-api"}, {"name": "designate-backend-bind9"}, {"name": "designate-base"}, {"name": "designate-central"}, {"name": "designate-mdns"}, {"name": "designate-producer"}, {"name": "designate-sink"}, {"name": "designate-worker"}, {"name": "dnsmasq"}, {"name": "etcd"}, {"name": "fluentd"}, {"name": "glance-api"}, {"name": "glance-base"}, {"name": "gnocchi-api"}, {"name": "gnocchi-base"}, {"name": "gnocchi-metricd"}, {"name": "gnocchi-statsd"}, {"name": "grafana"}, {"name": "hacluster-base"}, {"name": "hacluster-corosync"}, {"name": "hacluster-pacemaker"}, {"name": "hacluster-pacemaker-remote"}, {"name": "hacluster-pcs"}, {"name": "haproxy"}, {"name": "haproxy-ssh"}, {"name": "heat-api"}, {"name": "heat-api-cfn"}, {"name": "heat-base"}, {"name": "heat-engine"}, {"name": "horizon"}, {"name": "influxdb"}, {"name": "ironic-api"}, {"name": "ironic-base"}, {"name": "ironic-conductor"}, {"name": "ironic-inspector"}, {"name": "ironic-neutron-agent"}, {"name": "ironic-prometheus-exporter"}, {"name": "ironic-pxe"}, {"name": "iscsid"}, {"name": "keepalived"}, {"name": "keystone"}, {"name": "keystone-base"}, {"name": "keystone-fernet"}, {"name": "keystone-ssh"}, {"name": "kolla-toolbox"}, {"name": "kuryr-base"}, {"name": "kuryr-libnetwork"}, {"name": "letsencrypt-base"}, {"name": "letsencrypt-lego"}, {"name": "letsencrypt-webserver"}, {"name": "magnum-api"}, {"name": "magnum-base"}, {"name": "magnum-conductor"}, {"name": "manila-api"}, {"name": "manila-base"}, {"name": "manila-data"}, {"name": "manila-scheduler"}, {"name": "manila-share"}, {"name": "mariadb-base"}, {"name": "mariadb-clustercheck"}, {"name": "mariadb-server"}, {"name": "masakari-api"}, {"name": "masakari-base"}, {"name": "masakari-engine"}, {"name": "masakari-monitors"}, {"name": "memcached"}, {"name": "mistral-api"}, {"name": "mistral-base"}, {"name": "mistral-engine"}, {"name": "mistral-event-engine"}, {"name": "mistral-executor"}, {"name": "multipathd"}, {"name": "neutron-base"}, {"name": "neutron-bgp-dragent"}, {"name": "neutron-dhcp-agent"}, {"name": "neutron-infoblox-ipam-agent"}, {"name": "neutron-l3-agent"}, {"name": "neutron-metadata-agent"}, {"name": "neutron-metering-agent"}, {"name": "neutron-mlnx-agent"}, {"name": "neutron-openvswitch-agent"}, {"name": "neutron-ovn-agent"}, {"name": "neutron-server"}, {"name": "neutron-sriov-agent"}, {"name": "nova-api"}, {"name": "nova-base"}, {"name": "nova-compute"}, {"name": "nova-compute-ironic"}, {"name": "nova-conductor"}, {"name": "nova-libvirt"}, {"name": "nova-novncproxy"}, {"name": "nova-scheduler"}, {"name": "nova-serialproxy"}, {"name": "nova-spicehtml5proxy"}, {"name": "nova-ssh"}, {"name": "octavia-api"}, {"name": "octavia-base"}, {"name": "octavia-driver-agent"}, {"name": "octavia-health-manager"}, {"name": "octavia-housekeeping"}, {"name": "octavia-worker"}, {"name": "opensearch"}, {"name": "opensearch-dashboards"}, {"name": "openstack-base"}, {"name": "openvswitch-base"}, {"name": "openvswitch-db-server"}, {"name": "openvswitch-vswitchd"}, {"name": "ovn-base"}, {"name": "ovn-controller"}, {"name": "ovn-nb-db-server"}, {"name": "ovn-northd"}, {"name": "ovn-sb-db-relay"}, {"name": "ovn-sb-db-server"}, {"name": "ovsdpdk"}, {"name": "ovsdpdk-db"}, {"name": "ovsdpdk-vswitchd"}, {"name": "placement-api"}, {"name": "placement-base"}, {"name": "prometheus-alertmanager"}, {"name": "prometheus-blackbox-exporter"}, {"name": "prometheus-cadvisor"}, {"name": "prometheus-elasticsearch-exporter"}, {"name": "prometheus-libvirt-exporter"}, {"name": "prometheus-memcached-exporter"}, {"name": "prometheus-mtail"}, {"name": "prometheus-mysqld-exporter"}, {"name": "prometheus-node-exporter"}, {"name": "prometheus-openstack-exporter"}, {"name": "prometheus-ovn-exporter"}, {"name": "prometheus-server"}, {"name": "proxysql"}, {"name": "proxysql-3"}, {"name": "rabbitmq"}, {"name": "rabbitmq-4-1"}, {"name": "redis"}, {"name": "redis-base"}, {"name": "redis-sentinel"}, {"name": "skyline-apiserver"}, {"name": "skyline-base"}, {"name": "skyline-console"}, {"name": "tacker-base"}, {"name": "tacker-conductor"}, {"name": "tacker-server"}, {"name": "telegraf"}, {"name": "tgtd"}, {"name": "trove-api"}, {"name": "trove-base"}, {"name": "trove-conductor"}, {"name": "trove-guestagent"}, {"name": "trove-taskmanager"}, {"name": "valkey-base"}, {"name": "valkey-sentinel"}, {"name": "valkey-server"}, {"name": "venus-api"}, {"name": "venus-base"}, {"name": "venus-manager"}, {"name": "watcher-api"}, {"name": "watcher-applier"}, {"name": "watcher-base"}, {"name": "watcher-engine"}, {"name": "zun-api"}, {"name": "zun-base"}, {"name": "zun-cni-daemon"}, {"name": "zun-compute"}, {"name": "zun-wsproxy"}], "skipped": [{"name": "base"}, {"name": "prometheus-base"}], "unbuildable": [{"name": "bifrost-base"}, {"name": "bifrost-deploy"}]}

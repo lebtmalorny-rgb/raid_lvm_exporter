@@ -1,0 +1,14 @@
+#!/bin/sh
+case "$1" in prereqs) exit 0;; esac
+. /usr/share/initramfs-tools/hook-functions
+manual_add_modules dm_thin_pool
+manual_add_modules virtio_blk
+manual_add_modules virtio_mmio
+copy_exec /usr/sbin/dmsetup /sbin/dmsetup
+copy_exec /usr/sbin/lvm /sbin/lvm
+cp /opt/thinlab-init "$DESTDIR/thinlab-init"
+
+copy_exec /usr/bin/python3.11 /usr/bin/python3.11
+mkdir -p "$DESTDIR/usr/lib"
+cp -a /usr/lib/python3.11 "$DESTDIR/usr/lib/"
+cp /opt/thinlab-reader.py "$DESTDIR/thinlab-reader.py"

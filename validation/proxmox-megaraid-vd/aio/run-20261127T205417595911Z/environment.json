@@ -1,0 +1,88 @@
+{
+  "vmid": 102,
+  "address": "192.0.2.20",
+  "pve_inventory": [
+    "status: running",
+    "name: aio.example.test",
+    "smbios1: uuid=00000000-0000-4000-8000-000000000002"
+  ],
+  "prometheus_sha256": "d56a50d0a67684cd29a5e204e627cfc833c60df3d3a9743349817232b6979d86",
+  "scenario_sha256": "c3bb63745998eb82508f5954f3830a075b8c8b3c865e5c6611848115e8c5c462",
+  "before": {
+    "host": "aio.example.test",
+    "uuid": "00000000-0000-4000-8000-000000000002",
+    "boot_id": "00000000-0000-4000-8000-000000000003",
+    "containers": {
+      "nova_api": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:52:43.727188807Z",
+        "restarts": 0
+      },
+      "nova_compute": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:56:44.095185505Z",
+        "restarts": 0
+      },
+      "cinder_volume": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:48:55.586692557Z",
+        "restarts": 0
+      },
+      "mariadb": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:40:30.704815843Z",
+        "restarts": 0
+      },
+      "keystone": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:45:46.779401583Z",
+        "restarts": 0
+      }
+    }
+  },
+  "after": {
+    "host": "aio.example.test",
+    "uuid": "00000000-0000-4000-8000-000000000002",
+    "boot_id": "00000000-0000-4000-8000-000000000003",
+    "containers": {
+      "nova_api": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:52:43.727188807Z",
+        "restarts": 0
+      },
+      "nova_compute": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:56:44.095185505Z",
+        "restarts": 0
+      },
+      "cinder_volume": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:48:55.586692557Z",
+        "restarts": 0
+      },
+      "mariadb": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:40:30.704815843Z",
+        "restarts": 0
+      },
+      "keystone": {
+        "status": "running",
+        "health": "healthy",
+        "started_at": "2026-11-27T19:45:46.779401583Z",
+        "restarts": 0
+      }
+    }
+  },
+  "guest_temp": "/var/tmp/kolla-vd-replay.tOMg200n",
+  "guest_net_namespace": 4026532820,
+  "cleanup": "removed"
+}

@@ -1,0 +1,110 @@
++ '[' 1 '=' 1 ]
++ '[' /mdlab-init '=' /mdlab-init ]
++ export 'PATH=/sbin:/usr/sbin:/bin:/usr/bin'
++ export 'PYTHONPATH=/opt/mdlab:/opt/mdlab/deps' 'PYTHONDONTWRITEBYTECODE=1'
++ p=/opt/mdlab/probe.py
++ mkdir -p /proc /sys /dev
++ mount -t proc proc /proc
++ grep -qw 'mdlab_scratch=1' /proc/cmdline
++ mount -t sysfs sys /sys
++ mount -t devtmpfs dev /dev
++ mkdir -p /run /dev/shm /srv/md-lab /tmp
++ mount -t tmpfs tmpfs /run
++ mount -t tmpfs tmpfs /dev/shm
++ chmod 1777 /dev/shm /tmp
++ modprobe virtio_mmio
++ modprobe virtio_scsi
++ modprobe sd_mod
++ modprobe ext4
++ modprobe raid1
++ ip link set lo up
++ seq 1 10
++ test -b /dev/sdc
++ break
++ test -b /dev/sda
++ tail -c +5 /sys/block/sda/device/vpd_pg80
++ tr -d '[:space:]\000'
++ echo
++ cat /sys/block/sda/size
++ test 131072 '=' 131072
++ test -b /dev/sdb
++ tail -c +5+  /sys/block/sdb/device/vpd_pg80
+tr -d '[:space:]\000'
++ echo
++ cat /sys/block/sdb/size
++ test 131072 '=' 131072
++ test -b /dev/sdc
++ tail -c +5 /sys/block/sdc/device/vpd_pg80
++ tr -d '[:space:]\000'
++ echo
++ cat /sys/block/sdc/size
++ test 131072 '=' 131072
++ sort /run/mdlab-serials
++ printf 'MDLAB-a\nMDLAB-b\nMDLAB-c\n'
++ test 'MDLAB-a
+MDLAB-b
+MDLAB-c' '=' 'MDLAB-a
+MDLAB-b
+MDLAB-c'
++ trap 'poweroff -f' EXIT
++ uname -r
+6.1.0-56-arm64
++ mdadm --version
+mdadm - v4.2 - 2021-12-30 - Debian 4.2-5
++ /opt/mdlab/mke2fs -t ext4 -q /dev/sdc
++ mount /dev/sdc /srv/md-lab
++ mkdir /srv/md-lab/volume
++ server=135
++ /usr/bin/python3.11 /opt/mdlab/probe.py+  observe/usr/bin/python3.11 standalone /opt/mdlab/probe.py 135
+ serve standalone
+MDRAID_OBSERVATION {"stage":"standalone","expected_arrays":[],"mdraid":{"source":"ok","items":[]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sdc"],"controllers":[],"arrays":[],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdc\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ kill 135
++ wait 135
++ umount /srv/md-lab
++ mdadm --create /dev/md0 --run '--metadata=1.2' '--level=1' '--raid-devices=2' '--bitmap=none' /dev/sda /dev/sdb
+mdadm: array /dev/md0 started.
++ mdadm --wait /dev/md0
++ /opt/mdlab/mke2fs -t ext4 -q /dev/md0
++ mount /dev/md0 /srv/md-lab
++ mkdir /srv/md-lab/volume
++ echo intact
++ sync
++ server=176
++ /usr/bin/python3.11+  /opt/mdlab/probe.py/usr/bin/python3.11 observe /opt/mdlab/probe.py healthy serve 176
+ expected
+MDRAID_OBSERVATION {"stage":"healthy","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[{"array":"md0","level":"raid1","state":"active","members":[{"device":"sda","state":"in_sync"},{"device":"sdb","state":"in_sync"}],"degraded_disks":0,"sync_action":"idle"}]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sda","sdb"],"controllers":[],"arrays":["md0"],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sda\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdb\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_mdraid_info{array=\"md0\",consumer=\"volume\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_array_info{array=\"md0\",host=\"qemu-mdraid\",level=\"raid1\",state=\"active\"} 1.0","kolla_host_mdraid_degraded_disks{array=\"md0\",host=\"qemu-mdraid\"} 0.0","kolla_host_mdraid_sync_action_info{action=\"idle\",array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sda\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sdb\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nmd0 : active raid1 sdb[1] sda[0]\n      64512 blocks super 1.2 [2/2] [UU]\n      \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ mdadm /dev/md0 --fail /dev/sdb
+[    9.026961] md/raid1:md0: Disk failure on sdb, disabling device.
+[    9.026961] md/raid1:md0: Operation continuing on 1 devices.
+mdadm: set /dev/sdb faulty in /dev/md0
++ /usr/bin/python3.11 /opt/mdlab/probe.py observe faulty 176
+MDRAID_OBSERVATION {"stage":"faulty","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[{"array":"md0","level":"raid1","state":"clean","members":[{"device":"sda","state":"in_sync"},{"device":"sdb","state":"faulty"}],"degraded_disks":1,"sync_action":"idle"}]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sda","sdb"],"controllers":[],"arrays":["md0"],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sda\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdb\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_mdraid_info{array=\"md0\",consumer=\"volume\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_array_info{array=\"md0\",host=\"qemu-mdraid\",level=\"raid1\",state=\"clean\"} 1.0","kolla_host_mdraid_degraded_disks{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_sync_action_info{action=\"idle\",array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sda\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sdb\",host=\"qemu-mdraid\",state=\"faulty\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nmd0 : active raid1 sdb[1](F) sda[0]\n      64512 blocks super 1.2 [2/1] [U_]\n      \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ mdadm /dev/md0 --remove /dev/sdb
+mdadm: hot removed /dev/sdb from /dev/md0
++ /usr/bin/python3.11 /opt/mdlab/probe.py observe degraded 176
+MDRAID_OBSERVATION {"stage":"degraded","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[{"array":"md0","level":"raid1","state":"clean","members":[{"device":"sda","state":"in_sync"}],"degraded_disks":1,"sync_action":"idle"}]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sda"],"controllers":[],"arrays":["md0"],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sda\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_mdraid_info{array=\"md0\",consumer=\"volume\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_array_info{array=\"md0\",host=\"qemu-mdraid\",level=\"raid1\",state=\"clean\"} 1.0","kolla_host_mdraid_degraded_disks{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_sync_action_info{action=\"idle\",array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sda\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nmd0 : active raid1 sda[0]\n      64512 blocks super 1.2 [2/1] [U_]\n      \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ mdadm --zero-superblock /dev/sdb
++ echo 1000
++ echo 2000
++ mdadm /dev/md0 --add /dev/sdb
+mdadm: added /dev/sdb
++ /usr/bin/python3.11 /opt/mdlab/probe.py observe recovering 176
+MDRAID_OBSERVATION {"stage":"recovering","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[{"array":"md0","level":"raid1","state":"active","members":[{"device":"sda","state":"in_sync"},{"device":"sdb","state":"spare"}],"degraded_disks":1,"sync_completed_ratio":0.06349206349206349,"sync_action":"recover"}]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sda","sdb"],"controllers":[],"arrays":["md0"],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sda\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdb\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_mdraid_info{array=\"md0\",consumer=\"volume\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_array_info{array=\"md0\",host=\"qemu-mdraid\",level=\"raid1\",state=\"active\"} 1.0","kolla_host_mdraid_degraded_disks{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_sync_action_info{action=\"recover\",array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_sync_completed_ratio{array=\"md0\",host=\"qemu-mdraid\"} 0.06349206349206349","kolla_host_mdraid_member_info{array=\"md0\",device=\"sda\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sdb\",host=\"qemu-mdraid\",state=\"spare\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nmd0 : active raid1 sdb[2] sda[0]\n      64512 blocks super 1.2 [2/1] [U_]\n      [=>...................]  recovery =  6.2% (4224/64512) finish=0.2min speed=4224K/sec\n      \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ echo 200000
++ mdadm --wait /dev/md0
++ /usr/bin/python3.11 /opt/mdlab/probe.py observe recovered 176
+MDRAID_OBSERVATION {"stage":"recovered","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[{"array":"md0","level":"raid1","state":"clean","members":[{"device":"sda","state":"in_sync"},{"device":"sdb","state":"in_sync"}],"degraded_disks":0,"sync_action":"idle"}]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sda","sdb"],"controllers":[],"arrays":["md0"],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sda\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdb\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_disk_consumer_mdraid_info{array=\"md0\",consumer=\"volume\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_array_info{array=\"md0\",host=\"qemu-mdraid\",level=\"raid1\",state=\"clean\"} 1.0","kolla_host_mdraid_degraded_disks{array=\"md0\",host=\"qemu-mdraid\"} 0.0","kolla_host_mdraid_sync_action_info{action=\"idle\",array=\"md0\",host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sda\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0","kolla_host_mdraid_member_info{array=\"md0\",device=\"sdb\",host=\"qemu-mdraid\",state=\"in_sync\"} 1.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nmd0 : active raid1 sdb[2] sda[0]\n      64512 blocks super 1.2 [2/2] [UU]\n      \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ cat /srv/md-lab/volume/sentinel
++ test intact '=' intact
++ umount /srv/md-lab
++ mdadm --stop /dev/md0
+mdadm: stopped /dev/md0
++ mount /dev/sdc /srv/md-lab
++ /usr/bin/python3.11 /opt/mdlab/probe.py observe missing 176
+MDRAID_OBSERVATION {"stage":"missing","expected_arrays":["md0"],"mdraid":{"source":"ok","items":[]},"disk":{"items":[{"name":"volume","path":"/srv/md-lab/volume","mountpoint":"/srv/md-lab","devices":["sdc"],"controllers":[],"arrays":[],"status":"mapped"}]},"metrics":["kolla_host_disk_consumer_status{consumer=\"volume\",host=\"qemu-mdraid\",status=\"mapped\"} 1.0","kolla_host_disk_consumer_info{consumer=\"volume\",device=\"sdc\",host=\"qemu-mdraid\",mountpoint=\"/srv/md-lab\"} 1.0","kolla_host_mdraid_source_up{host=\"qemu-mdraid\"} 1.0","kolla_host_mdraid_present{array=\"md0\",host=\"qemu-mdraid\"} 0.0"],"kernel":"6.1.0-56-arm64","exporter_uid":65534,"mdstat":"Personalities : [raid1] \nunused devices: <none>","rotational":{"sda":0,"sdb":0,"sdc":0}}
++ kill 176
++ wait 176
++ echo MDRAID_LAB_OK
+MDRAID_LAB_OK
++ poweroff -f
+[   18.918100] reboot: Power down

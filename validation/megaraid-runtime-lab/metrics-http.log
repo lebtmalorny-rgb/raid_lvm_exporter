@@ -1,0 +1,7 @@
+healthy source_up 1.0 state ['optimal'] slots [4, 5] consumers ['mariadb'] last_success 1795773764.0
+degraded source_up 1.0 state ['degraded'] slots [4] consumers ['mariadb'] last_success 1795773765.0
+offline source_up 0.0 state ['offline'] slots [] consumers [] last_success 1795773765.0
+loss source_up 0.0 state [] slots [] consumers [] last_success 1795773765.0
+stale source_up 0.0 state [] slots [] consumers [] last_success 1795773765.0
+recovered source_up 1.0 state ['optimal'] slots [4, 5] consumers ['mariadb'] last_success 1795773773.0
+MEGARAID_IMAGE_PASS

@@ -1,0 +1,19 @@
+QEMU emulator version 7.2.22 (Debian 1:7.2+dfsg-7+deb12u18+b3)
+[    1.921550] Failed to execute /mdlab-init (error -2)
+[    1.922942] Kernel panic - not syncing: No working init found.  Try passing init= option to kernel. See Linux Documentation/admin-guide/init.rst for guidance.
+[    1.923185] CPU: 1 PID: 1 Comm: swapper/0 Not tainted 6.1.0-56-arm64 #1  Debian 6.1.192-2
+[    1.923313] Hardware name: linux,dummy-virt (DT)
+[    1.923452] Call trace:
+[    1.923569]  dump_backtrace+0xe4/0x140
+[    1.923719]  show_stack+0x20/0x30
+[    1.923766]  dump_stack_lvl+0x64/0x80
+[    1.923801]  dump_stack+0x18/0x34
+[    1.923870]  panic+0x184/0x364
+[    1.923920]  kernel_init+0x138/0x140
+[    1.923960]  ret_from_fork+0x10/0x20
+[    1.924258] SMP: stopping secondary CPUs
+[    1.924531] Kernel Offset: 0x3de5f2000000 from 0xffff800008000000
+[    1.924586] PHYS_OFFSET: 0xffffd70340000000
+[    1.924620] CPU features: 0x020000,2013c080,0000421b
+[    1.924733] Memory Limit: none
+[    1.924885] Rebooting in 1 seconds..

@@ -1,5 +1,23 @@
 # Kolla host exporter 0.6.0
 
+Экспортер показывает, какие диски обслуживают каталог Nova, MariaDB или другого
+сервиса на узле OpenStack. Профили для обычного SSD, Linux RAID, LVM thin pool
+и MegaRAID можно включать по отдельности на compute и control.
+
+| Что установлено на узле | Что видно в мониторинге | Документация |
+|---|---|---|
+| SSD без RAID | Привязка пути к диску и доступность SMART ожидаемого устройства | [Профиль SSD](docs/disk-diagnostics.md) |
+| Linux mdraid | Состав массива, деградация, восстановление и затронутый путь сервиса | [Профиль mdraid](docs/mdraid.md) |
+| LVM thin pool | Заполнение данных и метаданных, доступность записи и флаг проверки | [Профиль LVM](docs/thin-pools.md) |
+| Аппаратный MegaRAID | Состояние VD и его участников, привязка к сервису, ошибки StorCLI | [Профиль MegaRAID](docs/megaraid.md) |
+
+Для развёртывания доступны [комплект 0.6.0](packages/kolla-host-exporter-kit-0.6.0.tar.gz),
+[контрольные суммы](packages/SHA256SUMS) и [предыдущие версии](packages/README.md).
+Исходный [проект экспортера](docs/superpowers/specs/2026-10-28-kolla-host-exporter-design.md),
+[результаты испытаний](validation/README.md) и [отчёт Kolla all-in-one](validation/proxmox-megaraid-vd/aio/REPORT.md)
+описывают, что проверено. Обнаружение исчезнувшего ожидаемого VD после двух полных
+опросов реализовано в [стендовом прототипе](validation/proxmox-megaraid-vd/prototype.yml).
+
 Комплект исходников, сборки образа и интеграции с Kolla-Ansible Epoxy 2025.1.
 Новый exporter собирает инвентаризацию ОС, пакетов, процессов, topology/NUMA/DMI
 и, по выбору, список контейнеров. Node, OpenStack, Libvirt exporters и cAdvisor

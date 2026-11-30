@@ -9,7 +9,8 @@ if [[ -n "$(git status --porcelain --untracked-files=normal)" ]]; then
     exit 1
 fi
 kit=dist/kolla-host-exporter-kit-0.6.0.tar.gz
-git archive --format=tar --prefix=kolla-host-exporter-0.6.0/ HEAD | gzip -n > "$kit"
+git archive --format=tar --prefix=kolla-host-exporter-0.6.0/ HEAD -- . \
+    ':(exclude)packages' ':(exclude)validation' | gzip -n > "$kit"
 "${PYTHON:-python3}" - "$kit" <<'PY'
 import hashlib
 import sys

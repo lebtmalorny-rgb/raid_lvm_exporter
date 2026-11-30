@@ -1,0 +1,391 @@
+* Getting build dependencies for sdist...
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+* Building sdist...
+running sdist
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+running check
+creating kolla_host_exporter-0.6.0
+creating kolla_host_exporter-0.6.0/docs
+creating kolla_host_exporter-0.6.0/docs/superpowers/plans
+creating kolla_host_exporter-0.6.0/docs/superpowers/specs
+creating kolla_host_exporter-0.6.0/examples
+creating kolla_host_exporter-0.6.0/examples/storcli
+creating kolla_host_exporter-0.6.0/examples/systemd
+creating kolla_host_exporter-0.6.0/integration/kolla-ansible
+creating kolla_host_exporter-0.6.0/kolla
+creating kolla_host_exporter-0.6.0/kolla/docker/prometheus-host-exporter
+creating kolla_host_exporter-0.6.0/kolla/docker/prometheus-host-network-reader
+creating kolla_host_exporter-0.6.0/monitoring
+creating kolla_host_exporter-0.6.0/monitoring/profiles
+creating kolla_host_exporter-0.6.0/schemas
+creating kolla_host_exporter-0.6.0/src/kolla_host_exporter
+creating kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+creating kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+creating kolla_host_exporter-0.6.0/tests
+creating kolla_host_exporter-0.6.0/tests/fixtures/mdraid
+creating kolla_host_exporter-0.6.0/tests/fixtures/megaraid
+creating kolla_host_exporter-0.6.0/tests/fixtures/ovs
+creating kolla_host_exporter-0.6.0/tests/fixtures/thin-pool
+creating kolla_host_exporter-0.6.0/tests/runtime
+creating kolla_host_exporter-0.6.0/tools
+creating kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying files to kolla_host_exporter-0.6.0...
+copying LICENSE -> kolla_host_exporter-0.6.0
+copying MANIFEST.in -> kolla_host_exporter-0.6.0
+copying README.md -> kolla_host_exporter-0.6.0
+copying pyproject.toml -> kolla_host_exporter-0.6.0
+copying requirements-dev.txt -> kolla_host_exporter-0.6.0
+copying requirements.txt -> kolla_host_exporter-0.6.0
+copying versions.json -> kolla_host_exporter-0.6.0
+copying docs/acceptance.md -> kolla_host_exporter-0.6.0/docs
+copying docs/build.md -> kolla_host_exporter-0.6.0/docs
+copying docs/deploy.md -> kolla_host_exporter-0.6.0/docs
+copying docs/disk-diagnostics.md -> kolla_host_exporter-0.6.0/docs
+copying docs/mdraid.md -> kolla_host_exporter-0.6.0/docs
+copying docs/megaraid.md -> kolla_host_exporter-0.6.0/docs
+copying docs/metrics.md -> kolla_host_exporter-0.6.0/docs
+copying docs/network-diagnostics-research.md -> kolla_host_exporter-0.6.0/docs
+copying docs/network-diagnostics.md -> kolla_host_exporter-0.6.0/docs
+copying docs/network-validation.md -> kolla_host_exporter-0.6.0/docs
+copying docs/review.md -> kolla_host_exporter-0.6.0/docs
+copying docs/thin-pools.md -> kolla_host_exporter-0.6.0/docs
+copying docs/validation.md -> kolla_host_exporter-0.6.0/docs
+copying docs/superpowers/plans/2026-10-28-kolla-host-exporter.md -> kolla_host_exporter-0.6.0/docs/superpowers/plans
+copying docs/superpowers/plans/2026-10-29-network-diagnostics.md -> kolla_host_exporter-0.6.0/docs/superpowers/plans
+copying docs/superpowers/plans/2026-11-25-disk-diagnostics.md -> kolla_host_exporter-0.6.0/docs/superpowers/plans
+copying docs/superpowers/specs/2026-10-28-kolla-host-exporter-design.md -> kolla_host_exporter-0.6.0/docs/superpowers/specs
+copying docs/superpowers/specs/2026-10-29-network-diagnostics-design.md -> kolla_host_exporter-0.6.0/docs/superpowers/specs
+copying docs/superpowers/specs/2026-11-25-disk-diagnostics-design.md -> kolla_host_exporter-0.6.0/docs/superpowers/specs
+copying examples/disk-compute.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/disk-control.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/globals.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/host-exporter-tls.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/host-exporter.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/host-vars-tls.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/mdraid-host.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/megaraid-host.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/multinode -> kolla_host_exporter-0.6.0/examples
+copying examples/network-globals.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/network-host.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/node-systemd.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/storage-inventory-megasas.json -> kolla_host_exporter-0.6.0/examples
+copying examples/thin-pool-host.yml -> kolla_host_exporter-0.6.0/examples
+copying examples/storcli/controllers.json -> kolla_host_exporter-0.6.0/examples/storcli
+copying examples/storcli/volumes.json -> kolla_host_exporter-0.6.0/examples/storcli
+copying examples/systemd/kolla-megaraid-snapshot.service -> kolla_host_exporter-0.6.0/examples/systemd
+copying examples/systemd/kolla-megaraid-snapshot.timer -> kolla_host_exporter-0.6.0/examples/systemd
+copying examples/systemd/kolla-thin-pool-snapshot.service -> kolla_host_exporter-0.6.0/examples/systemd
+copying examples/systemd/kolla-thin-pool-snapshot.timer -> kolla_host_exporter-0.6.0/examples/systemd
+copying integration/kolla-ansible/apply.py -> kolla_host_exporter-0.6.0/integration/kolla-ansible
+copying integration/kolla-ansible/host-exporter.patch -> kolla_host_exporter-0.6.0/integration/kolla-ansible
+copying integration/kolla-ansible/manifest.json -> kolla_host_exporter-0.6.0/integration/kolla-ansible
+copying kolla/kolla-build.conf.example -> kolla_host_exporter-0.6.0/kolla
+copying kolla/offline-overrides.j2 -> kolla_host_exporter-0.6.0/kolla
+copying kolla/docker/prometheus-host-exporter/Dockerfile.j2 -> kolla_host_exporter-0.6.0/kolla/docker/prometheus-host-exporter
+copying kolla/docker/prometheus-host-network-reader/Dockerfile.j2 -> kolla_host_exporter-0.6.0/kolla/docker/prometheus-host-network-reader
+copying monitoring/disk-rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/disk.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/host-exporter.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/host-overview.json -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/mdraid-rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/mdraid.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/megaraid-rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/megaraid.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/network-ports-bonds.json -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/network-rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/network.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/thin-pool-rules.test.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/thin-pool.rules.yml -> kolla_host_exporter-0.6.0/monitoring
+copying monitoring/profiles/README.md -> kolla_host_exporter-0.6.0/monitoring/profiles
+copying monitoring/profiles/ipmi-targets.json -> kolla_host_exporter-0.6.0/monitoring/profiles
+copying monitoring/profiles/network-error-alerts.yml.example -> kolla_host_exporter-0.6.0/monitoring/profiles
+copying monitoring/profiles/optional-sources.yml -> kolla_host_exporter-0.6.0/monitoring/profiles
+copying monitoring/profiles/optional-targets.json -> kolla_host_exporter-0.6.0/monitoring/profiles
+copying schemas/inventory-v1.schema.json -> kolla_host_exporter-0.6.0/schemas
+copying src/kolla_host_exporter/__init__.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/cli.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/config.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/disk_config.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/disk_metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/http.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/mdraid_metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/megaraid_metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/model.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_config.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_policy.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/network_reader.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_parser.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_rpc.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/scheduler.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter/thin_pool_metrics.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter
+copying src/kolla_host_exporter.egg-info/PKG-INFO -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/SOURCES.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/dependency_links.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/entry_points.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/requires.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter.egg-info/top_level.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+copying src/kolla_host_exporter/collectors/__init__.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/common.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/containers.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/disk.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/hardware.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/mdraid.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/megaraid.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/network.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/ovs.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/packages.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/processes.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/snapshot.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/system.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/thin_pool.py -> kolla_host_exporter-0.6.0/src/kolla_host_exporter/collectors
+copying tests/conftest.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_collectors.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_config.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_disk_acceptance.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_disk_acceptance_live.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_disk_metrics.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_disk_monitoring.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_disk_topology.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_http.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_image.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_integration.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_mdraid.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_mdraid_monitoring.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_mdraid_replay.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_megaraid.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_megaraid_replay.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_megaraid_rules.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_megaraid_snapshot.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_monitoring.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_network.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_network_monitoring.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_ovs.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_service.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_storage_inventory.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_storage_storcli.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_storcli_capture.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_storcli_parser.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_thin_pool_collector.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_thin_pool_metrics.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_thin_pool_monitoring.py -> kolla_host_exporter-0.6.0/tests
+copying tests/test_thin_pool_snapshot.py -> kolla_host_exporter-0.6.0/tests
+copying tests/fixtures/mdraid/qemu-observations.jsonl -> kolla_host_exporter-0.6.0/tests/fixtures/mdraid
+copying tests/fixtures/megaraid/qemu-snapshots.jsonl -> kolla_host_exporter-0.6.0/tests/fixtures/megaraid
+copying tests/fixtures/ovs/README.md -> kolla_host_exporter-0.6.0/tests/fixtures/ovs
+copying tests/fixtures/ovs/bond-show.txt -> kolla_host_exporter-0.6.0/tests/fixtures/ovs
+copying tests/fixtures/ovs/lacp-show.txt -> kolla_host_exporter-0.6.0/tests/fixtures/ovs
+copying tests/fixtures/thin-pool/reader-snapshots.txt -> kolla_host_exporter-0.6.0/tests/fixtures/thin-pool
+copying tests/runtime/ovs_fixture.py -> kolla_host_exporter-0.6.0/tests/runtime
+copying tests/runtime/proxy_probe.py -> kolla_host_exporter-0.6.0/tests/runtime
+copying tools/acceptance.py -> kolla_host_exporter-0.6.0/tools
+copying tools/acceptance.sh -> kolla_host_exporter-0.6.0/tools
+copying tools/bootstrap-dev.sh -> kolla_host_exporter-0.6.0/tools
+copying tools/bootstrap-references.py -> kolla_host_exporter-0.6.0/tools
+copying tools/build-image.sh -> kolla_host_exporter-0.6.0/tools
+copying tools/disk_acceptance.py -> kolla_host_exporter-0.6.0/tools
+copying tools/megaraid_snapshot.py -> kolla_host_exporter-0.6.0/tools
+copying tools/release.sh -> kolla_host_exporter-0.6.0/tools
+copying tools/storage_inventory.py -> kolla_host_exporter-0.6.0/tools
+copying tools/storcli_capture.py -> kolla_host_exporter-0.6.0/tools
+copying tools/storcli_parser.py -> kolla_host_exporter-0.6.0/tools
+copying tools/storcli_report.py -> kolla_host_exporter-0.6.0/tools
+copying tools/thin_pool_snapshot.py -> kolla_host_exporter-0.6.0/tools
+copying tools/verify.sh -> kolla_host_exporter-0.6.0/tools
+copying tools/mdraid_lab/boot.sh -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying tools/mdraid_lab/guest.sh -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying tools/mdraid_lab/hook.sh -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying tools/mdraid_lab/lab.Dockerfile -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying tools/mdraid_lab/probe.py -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying tools/mdraid_lab/run.sh -> kolla_host_exporter-0.6.0/tools/mdraid_lab
+copying src/kolla_host_exporter.egg-info/SOURCES.txt -> kolla_host_exporter-0.6.0/src/kolla_host_exporter.egg-info
+Writing kolla_host_exporter-0.6.0/setup.cfg
+Creating tar archive
+removing 'kolla_host_exporter-0.6.0' (and everything under it)
+* Building wheel from sdist
+* Getting build dependencies for wheel...
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+* Building wheel...
+running bdist_wheel
+running build
+running build_py
+creating build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_rpc.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/metrics.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/network_reader.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/config.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/disk_metrics.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/megaraid_metrics.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/mdraid_metrics.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/__init__.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/disk_config.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/model.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/network_config.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/thin_pool_metrics.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/cli.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/ovs_parser.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/http.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/scheduler.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/network_policy.py -> build/lib/kolla_host_exporter
+copying src/kolla_host_exporter/network_metrics.py -> build/lib/kolla_host_exporter
+creating build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/disk.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/system.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/containers.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/__init__.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/packages.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/processes.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/common.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/mdraid.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/ovs.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/thin_pool.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/network.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/hardware.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/megaraid.py -> build/lib/kolla_host_exporter/collectors
+copying src/kolla_host_exporter/collectors/snapshot.py -> build/lib/kolla_host_exporter/collectors
+running egg_info
+writing src/kolla_host_exporter.egg-info/PKG-INFO
+writing dependency_links to src/kolla_host_exporter.egg-info/dependency_links.txt
+writing entry points to src/kolla_host_exporter.egg-info/entry_points.txt
+writing requirements to src/kolla_host_exporter.egg-info/requires.txt
+writing top-level names to src/kolla_host_exporter.egg-info/top_level.txt
+reading manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+reading manifest template 'MANIFEST.in'
+warning: no files found matching '*.cfg' under directory 'monitoring'
+warning: no files found matching '*.j2' under directory 'examples'
+no previously-included directories found matching 'vendor-references'
+no previously-included directories found matching 'artifacts'
+no previously-included directories found matching '.cache'
+no previously-included directories found matching '.venv'
+adding license file 'LICENSE'
+writing manifest file 'src/kolla_host_exporter.egg-info/SOURCES.txt'
+installing to build/bdist.macosx-11.0-arm64/wheel
+running install
+running install_lib
+creating build/bdist.macosx-11.0-arm64/wheel
+creating build/bdist.macosx-11.0-arm64/wheel/kolla_host_exporter
+copying build/lib/kolla_host_exporter/ovs_rpc.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+creating build/bdist.macosx-11.0-arm64/wheel/kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/disk.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/system.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/containers.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/__init__.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/packages.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/processes.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/common.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/mdraid.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/ovs.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/thin_pool.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/network.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/hardware.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/megaraid.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/collectors/snapshot.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter/collectors
+copying build/lib/kolla_host_exporter/network_reader.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/config.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/disk_metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/megaraid_metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/mdraid_metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/__init__.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/disk_config.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/model.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/network_config.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/thin_pool_metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/cli.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/ovs_parser.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/http.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/scheduler.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/network_policy.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+copying build/lib/kolla_host_exporter/network_metrics.py -> build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter
+running install_egg_info
+Copying src/kolla_host_exporter.egg-info to build/bdist.macosx-11.0-arm64/wheel/./kolla_host_exporter-0.6.0-py3.11.egg-info
+running install_scripts
+creating build/bdist.macosx-11.0-arm64/wheel/kolla_host_exporter-0.6.0.dist-info/WHEEL
+creating '/workspace/kolla-host-exporter/dist/.tmp-lyufr3zr/kolla_host_exporter-0.6.0-py3-none-any.whl' and adding 'build/bdist.macosx-11.0-arm64/wheel' to it
+adding 'kolla_host_exporter/__init__.py'
+adding 'kolla_host_exporter/cli.py'
+adding 'kolla_host_exporter/config.py'
+adding 'kolla_host_exporter/disk_config.py'
+adding 'kolla_host_exporter/disk_metrics.py'
+adding 'kolla_host_exporter/http.py'
+adding 'kolla_host_exporter/mdraid_metrics.py'
+adding 'kolla_host_exporter/megaraid_metrics.py'
+adding 'kolla_host_exporter/metrics.py'
+adding 'kolla_host_exporter/model.py'
+adding 'kolla_host_exporter/network_config.py'
+adding 'kolla_host_exporter/network_metrics.py'
+adding 'kolla_host_exporter/network_policy.py'
+adding 'kolla_host_exporter/network_reader.py'
+adding 'kolla_host_exporter/ovs_parser.py'
+adding 'kolla_host_exporter/ovs_rpc.py'
+adding 'kolla_host_exporter/scheduler.py'
+adding 'kolla_host_exporter/thin_pool_metrics.py'
+adding 'kolla_host_exporter/collectors/__init__.py'
+adding 'kolla_host_exporter/collectors/common.py'
+adding 'kolla_host_exporter/collectors/containers.py'
+adding 'kolla_host_exporter/collectors/disk.py'
+adding 'kolla_host_exporter/collectors/hardware.py'
+adding 'kolla_host_exporter/collectors/mdraid.py'
+adding 'kolla_host_exporter/collectors/megaraid.py'
+adding 'kolla_host_exporter/collectors/network.py'
+adding 'kolla_host_exporter/collectors/ovs.py'
+adding 'kolla_host_exporter/collectors/packages.py'
+adding 'kolla_host_exporter/collectors/processes.py'
+adding 'kolla_host_exporter/collectors/snapshot.py'
+adding 'kolla_host_exporter/collectors/system.py'
+adding 'kolla_host_exporter/collectors/thin_pool.py'
+adding 'kolla_host_exporter-0.6.0.dist-info/LICENSE'
+adding 'kolla_host_exporter-0.6.0.dist-info/METADATA'
+adding 'kolla_host_exporter-0.6.0.dist-info/WHEEL'
+adding 'kolla_host_exporter-0.6.0.dist-info/entry_points.txt'
+adding 'kolla_host_exporter-0.6.0.dist-info/top_level.txt'
+adding 'kolla_host_exporter-0.6.0.dist-info/RECORD'
+removing build/bdist.macosx-11.0-arm64/wheel
+Successfully built kolla_host_exporter-0.6.0.tar.gz and kolla_host_exporter-0.6.0-py3-none-any.whl

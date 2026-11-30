@@ -1,0 +1,30 @@
+#!/bin/sh
+export PATH=/sbin:/usr/sbin:/bin:/usr/bin
+mkdir -p /proc /sys /run /dev
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mount -t tmpfs tmpfs /run
+mkdir -p /dev/mapper /run/lock/lvm /run/kolla-thin-pools
+trap 'echo THINLAB_EXIT; poweroff -f' EXIT
+set -ex
+modprobe virtio_mmio
+modprobe virtio_blk
+modprobe dm_thin_pool
+for i in 1 2 3 4 5; do test -b /dev/vda && break; sleep 1; done
+test -b /dev/vda
+lvmcfg='devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }'
+lvm pvcreate --config "$lvmcfg" /dev/vda
+lvm vgcreate --config "$lvmcfg" thinlab /dev/vda
+lvm lvcreate --config "$lvmcfg" -L 80M -T thinlab/pool
+lvm lvcreate --config "$lvmcfg" -V 60M -T thinlab/pool -n testvol
+dmsetup mknodes
+echo THINLAB_BEFORE
+/usr/bin/python3.11 /thinlab-reader.py
+cat /run/kolla-thin-pools/status.json
+echo THINLAB_AFTER_BEFORE
+dd if=/dev/zero of=/dev/mapper/thinlab-testvol bs=1M count=24 conv=fsync
+echo THINLAB_AFTER
+/usr/bin/python3.11 /thinlab-reader.py
+cat /run/kolla-thin-pools/status.json
+echo THINLAB_DONE

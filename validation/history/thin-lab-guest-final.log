@@ -1,0 +1,45 @@
++ modprobe virtio_mmio
++ modprobe virtio_blk
++ modprobe dm_thin_pool
++ test -b /dev/vda
++ break
++ test -b /dev/vda
++ lvmcfg='devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }'
++ lvm pvcreate --config 'devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }' /dev/vda
+  WARNING: locking_type (0) is deprecated, using --nolocking.
+  Physical volume "/dev/vda" successfully created.
++ lvm vgcreate --config 'devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }' thinlab /dev/vda
+  WARNING: locking_type (0) is deprecated, using --nolocking.
+  WARNING: This metadata update is NOT backed up.
+  Volume group "thinlab" successfully created
++ lvm lvcreate --config 'devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }' -L 80M -T thinlab/pool
+  WARNING: locking_type (0) is deprecated, using --nolocking.
+  Thin pool volume with chunk size 64.00 KiB can address at most <15.88 TiB of data.
+  Logical volume "pool" created.
+  WARNING: This metadata update is NOT backed up.
++ lvm lvcreate --config 'devices { use_devicesfile=0 } activation { udev_sync=0 udev_rules=0 monitoring=0 } backup { backup=0 archive=0 } global { locking_type=0 }' -V 60M -T thinlab/pool -n testvol
+  WARNING: locking_type (0) is deprecated, using --nolocking.
+  Logical volume "testvol" created.
+  WARNING: This metadata update is NOT backed up.
++ dmsetup mknodes
++ echo THINLAB_BEFORE
+THINLAB_BEFORE
++ /usr/bin/python3.11 /thinlab-reader.py
++ cat /run/kolla-thin-pools/status.json
+{"version":1,"observed_at":1795605113,"ok":true,"status":"thinlab-pool-tpool: 0 163840 thin-pool 1 112/1024 0/1280 - rw discard_passdown queue_if_no_space - 256 \n"}
++ echo THINLAB_AFTER_BEFORE
+THINLAB_AFTER_BEFORE
++ dd 'if=/dev/zero' 'of=/dev/mapper/thinlab-testvol' 'bs=1M' 'count=24' 'conv=fsync'
+24+0 records in
+24+0 records out
++ echo THINLAB_AFTER
+THINLAB_AFTER
++ /usr/bin/python3.11 /thinlab-reader.py
++ cat /run/kolla-thin-pools/status.json
+{"version":1,"observed_at":1795605114,"ok":true,"status":"thinlab-pool-tpool: 0 163840 thin-pool 1 114/1024 384/1280 - rw discard_passdown queue_if_no_space - 256 \n"}
++ echo THINLAB_DONE
+THINLAB_DONE
++ echo THINLAB_EXIT
+THINLAB_EXIT
++ poweroff -f
+[    4.570856] reboot: Power down

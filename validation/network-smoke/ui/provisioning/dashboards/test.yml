@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+- disableDeletion: true
+  name: fixtures
+  options:
+    path: /dashboards
+  type: file

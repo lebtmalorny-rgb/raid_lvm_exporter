@@ -1,0 +1,27 @@
+{
+  "vmid": 101,
+  "remote_run_directory": "/var/tmp/kolla-vd-replay.o2SLHNSv",
+  "exporter_git": "910e01cddefcaa846277285b5064e3ff343b7ca9",
+  "pve_inventory": [
+    "pve",
+    "status: running",
+    "name: control.example.test",
+    "smbios1: uuid=00000000-0000-4000-8000-000000000001"
+  ],
+  "guest_during_replay": [
+    "control.example.test",
+    "00000000-0000-4000-8000-000000000001",
+    "kvm",
+    "x86_64",
+    "/prometheus_server quay.io/openstack.kolla/prometheus-server:2025.1-rocky-9 running 2026-11-27T18:48:35.277034838Z 0",
+    "nobody     26797",
+    "net:[4026532391]",
+    "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> ",
+    "net:[4026531840]"
+  ],
+  "guest_after_replay": [
+    "temporary_directory_removed",
+    "test_network_namespace_removed",
+    "/prometheus_server running 2026-11-27T18:48:35.277034838Z 0"
+  ]
+}

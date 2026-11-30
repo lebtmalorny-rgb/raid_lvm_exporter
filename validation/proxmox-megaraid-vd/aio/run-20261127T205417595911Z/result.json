@@ -1,0 +1,369 @@
+{
+  "host": "aio.example.test",
+  "exporter": "0.6.0",
+  "prometheus": "3.2.1",
+  "rule_intervals_seconds": {
+    "kolla-host-megaraid": 30,
+    "lab-expected-volume": 1
+  },
+  "events": [
+    {
+      "at": "2026-11-27T20:50:18+00:00",
+      "polls": 1.0,
+      "misses": 0.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [
+        [
+          "0",
+          "optimal"
+        ]
+      ],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "healthy",
+      "producer_observed_at": 1795812611,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:50:20+00:00",
+      "polls": 2.0,
+      "misses": 1.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "first_empty",
+      "producer_observed_at": 1795812618,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:50:28+00:00",
+      "polls": 2.0,
+      "misses": 1.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "same_capture_rescraped",
+      "producer_observed_at": 1795812618,
+      "producer_status": "ok",
+      "scrapes_of_same_capture_in_6s": 6.0
+    },
+    {
+      "at": "2026-11-27T20:50:28+00:00",
+      "polls": 3.0,
+      "misses": 2.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDVolumeMissing",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": "mariadb-data"
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "second_empty",
+      "producer_observed_at": 1795812628,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:04+00:00",
+      "polls": 3.0,
+      "misses": 2.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDVolumeMissing",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": "mariadb-data"
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "empty_held_95s",
+      "producer_observed_at": 1795812628,
+      "producer_status": "ok",
+      "firing_over_90s": {
+        "KollaHostMegaRAIDVolumeMissing": 1.0,
+        "KollaHostMegaRAIDSourceUnavailable": null,
+        "KollaHostMegaRAIDVolumeDegraded": null,
+        "KollaHostMegaRAIDVolumeOffline": null
+      }
+    },
+    {
+      "at": "2026-11-27T20:52:04+00:00",
+      "polls": 4.0,
+      "misses": 3.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [
+        [
+          "0",
+          "optimal"
+        ]
+      ],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDVolumeMissing",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": "mariadb-data"
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "different_naa_same_vd",
+      "producer_observed_at": 1795812724,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:06+00:00",
+      "polls": 5.0,
+      "misses": 0.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [
+        [
+          "7",
+          "optimal"
+        ]
+      ],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "original_naa_now_v7",
+      "producer_observed_at": 1795812724,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:08+00:00",
+      "polls": 6.0,
+      "misses": 0.0,
+      "controller_known": 0.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "another_controller_only",
+      "producer_observed_at": 1795812726,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:08+00:00",
+      "polls": 7.0,
+      "misses": 1.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "empty_after_other_controller",
+      "producer_observed_at": 1795812728,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:10+00:00",
+      "polls": 8.0,
+      "misses": 0.0,
+      "controller_known": 0.0,
+      "source_up": 0.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "incomplete_report",
+      "producer_observed_at": 1795812728,
+      "producer_status": "partial"
+    },
+    {
+      "at": "2026-11-27T20:52:12+00:00",
+      "polls": 9.0,
+      "misses": 1.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "empty_after_partial",
+      "producer_observed_at": 1795812730,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:14+00:00",
+      "polls": 10.0,
+      "misses": 2.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDVolumeMissing",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": "mariadb-data"
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "second_empty_before_failure",
+      "producer_observed_at": 1795812732,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:52:16+00:00",
+      "polls": 11.0,
+      "misses": 0.0,
+      "controller_known": 0.0,
+      "source_up": 0.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "storcli_failed_missing_cleared",
+      "producer_observed_at": 1795812734,
+      "producer_status": "error"
+    },
+    {
+      "at": "2026-11-27T20:53:43+00:00",
+      "polls": 11.0,
+      "misses": 0.0,
+      "controller_known": 0.0,
+      "source_up": 0.0,
+      "volumes": [],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDSourceUnavailable",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": null
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "source_unavailable_firing",
+      "producer_observed_at": 1795812734,
+      "producer_status": "error"
+    },
+    {
+      "at": "2026-11-27T20:54:13+00:00",
+      "polls": 12.0,
+      "misses": 1.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "first_empty_after_source_recovery",
+      "producer_observed_at": 1795812824,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:54:15+00:00",
+      "polls": 13.0,
+      "misses": 2.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [],
+      "alerts": [
+        {
+          "name": "KollaHostMegaRAIDVolumeMissing",
+          "state": "firing",
+          "host": "aio.example.test",
+          "volume": "mariadb-data"
+        }
+      ],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "second_empty_after_source_recovery",
+      "producer_observed_at": 1795812854,
+      "producer_status": "ok"
+    },
+    {
+      "at": "2026-11-27T20:54:16+00:00",
+      "polls": 14.0,
+      "misses": 0.0,
+      "controller_known": 1.0,
+      "source_up": 1.0,
+      "volumes": [
+        [
+          "0",
+          "optimal"
+        ]
+      ],
+      "alerts": [],
+      "targets_up": {
+        "raid": 1,
+        "draft": 1,
+        "plain": 1
+      },
+      "phase": "restored",
+      "producer_observed_at": 1795812855,
+      "producer_status": "ok"
+    }
+  ]
+}

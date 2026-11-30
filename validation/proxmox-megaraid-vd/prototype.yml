@@ -1,0 +1,11 @@
+groups:
+  - name: lab-expected-volume
+    interval: 1s
+    rules:
+      - alert: KollaHostMegaRAIDVolumeMissing
+        expr: |
+          (lab_expected_vd_missing_polls >= 2)
+          and (lab_expected_vd_controller_known == 1)
+          and on (host) (kolla_host_megaraid_source_up == 1)
+        labels:
+          severity: critical
